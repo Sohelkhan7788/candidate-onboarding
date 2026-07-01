@@ -1,6 +1,6 @@
 app_name = "candidate_onboarding"
 app_title = "Candidate Onboarding"
-app_publisher = "Sohel Khan"
+app_publisher = "sohel khan"
 app_description = "candidate onboarding"
 app_email = "soyalkhan1402@gmail.com"
 app_license = "mit"
