@@ -1,0 +1,701 @@
+/* ===========================
+   Journey Tracker
+=========================== */
+
+.journey-container {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	padding: 20px 5px;
+	overflow-x: auto;
+	scroll-behavior: smooth;
+}
+
+.journey-container::-webkit-scrollbar {
+	height: 6px;
+}
+
+.journey-container::-webkit-scrollbar-thumb {
+	background: #d5d5d5;
+	border-radius: 20px;
+}
+
+.journey-container::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+
+/* ===========================
+   Journey Card
+=========================== */
+
+.journey-card {
+	position: relative;
+	min-width: 160px;
+	height: 95px;
+	background: #fff;
+	border: 2px solid #ddd;
+	border-radius: 10px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	flex-shrink: 0;
+	transition: all .25s ease;
+}
+
+.journey-card:hover {
+	transform: translateY(-2px);
+}
+
+
+/* ===========================
+   Step Number
+=========================== */
+
+.step-number {
+	position: absolute;
+	top: -14px;
+	left: 50%;
+	transform: translateX(-50%);
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 12px;
+	font-weight: 700;
+	color: #fff;
+}
+
+
+/* ===========================
+   Step Title
+=========================== */
+
+.step-title {
+	padding: 0 12px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 18px;
+	color: #333;
+}
+
+
+/* ===========================
+   Journey Line
+=========================== */
+
+.journey-line {
+	width: 40px;
+	height: 3px;
+	border-radius: 10px;
+	flex-shrink: 0;
+}
+
+
+/* ===========================
+   COMPLETED (GREEN)
+=========================== */
+
+.journey-card.completed {
+	background: #edf9ef;
+	border-color: #34c759;
+	box-shadow: 0 0 0 3px rgba(52, 199, 89, .12);
+}
+
+.journey-card.completed .step-number {
+	background: #34c759;
+}
+
+.completed-line {
+	background: #34c759;
+}
+
+
+/* ===========================
+   ACTIVE (ORANGE)
+=========================== */
+
+.journey-card.active {
+	background: #fff7eb;
+	border-color: #f5a623;
+	box-shadow: 0 0 0 3px rgba(245, 166, 35, .12);
+}
+
+.journey-card.active .step-number {
+	background: #f5a623;
+}
+
+
+/* ===========================
+   PENDING (GREY)
+=========================== */
+
+.journey-card.pending {
+	background: #fafafa;
+	border-color: #dddddd;
+}
+
+.journey-card.pending .step-number {
+	background: #9ca3af;
+}
+
+.pending-line {
+	background: #dddddd;
+}
+
+
+/* ===========================
+   Upload UI
+=========================== */
+
+.custom-upload-ui {
+	width: 100%;
+	margin-top: 6px;
+}
+
+
+/* ===========================
+   Tablet
+=========================== */
+
+@media (max-width: 992px) {
+
+	.journey-card {
+		min-width: 145px;
+		height: 90px;
+	}
+
+	.step-title {
+		font-size: 13px;
+	}
+
+	.journey-line {
+		width: 30px;
+	}
+}
+
+
+/* ===========================
+   Mobile
+=========================== */
+
+@media (max-width: 768px) {
+
+	.journey-container {
+		gap: 12px;
+		padding: 18px 2px;
+	}
+
+	.journey-card {
+		min-width: 130px;
+		height: 82px;
+	}
+
+	.step-title {
+		font-size: 12px;
+		line-height: 16px;
+		padding: 0 8px;
+	}
+
+	.step-number {
+		width: 24px;
+		height: 24px;
+		font-size: 11px;
+		top: -12px;
+	}
+
+	.journey-line {
+		width: 22px;
+	}
+}
+
+
+/* ===========================
+   Small Mobile
+=========================== */
+
+@media (max-width: 480px) {
+
+	.journey-card {
+		min-width: 115px;
+		height: 76px;
+	}
+
+	.step-title {
+		font-size: 11px;
+		line-height: 15px;
+	}
+
+	.journey-line {
+		width: 18px;
+	}
+}
+.assignment-upload-box {
+	width: 100%;
+	min-height: 46px;
+
+	display: flex;
+	align-items: center;
+
+	padding: 8px 12px;
+
+	background: #fff;
+	border: 1px solid #d1d8dd;
+	border-radius: 6px;
+
+	box-sizing: border-box;
+}
+
+.upload-status {
+	flex: 1;
+
+	font-size: 14px;
+	font-weight: 500;
+	color: #6b7280;
+
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.upload-status.not-uploaded {
+	color: #dc2626;
+}
+
+.upload-status.uploaded {
+	color: #16a34a;
+}
+
+.resume-link {
+	color: #0d6efd;
+	text-decoration: none;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.resume-link:hover {
+	text-decoration: underline;
+}
+
+.btn-upload {
+	flex-shrink: 0;
+
+	padding: 6px 16px;
+
+	border: none;
+	border-radius: 6px;
+
+	font-size: 13px;
+	font-weight: 600;
+
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+
+
+.btn-upload {
+	margin-left: 12px;
+
+	background: #171717;
+	color: #fff;
+}
+
+.btn-upload:hover {
+	background: rgb(170, 170, 170);
+}
+
+
+.btn-send-assignment {
+    margin-right: auto;
+}
+
+
+.btn-send-assignment:hover {
+	background:  rgb(170, 170, 170);
+}
+
+
+
+.interview-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 15px;
+}
+
+.interview-table table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.interview-table th,
+.interview-table td {
+	border: 1px solid #e5e7eb;
+	padding: 10px;
+	text-align: left;
+}
+
+.interview-table th {
+	background: #f8f9fa;
+	font-weight: 600;
+}
+
+.empty-row {
+	text-align: center;
+	color: #888;
+}
+.resume-link {
+	color: #0d6efd;
+	text-decoration: none;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.resume-link:hover {
+	text-decoration: underline;
+}
+.assignment-upload-box {
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    border:1px solid #d1d8dd;
+    border-radius:8px;
+
+    padding:12px 15px;
+
+    background:#fafafa;
+}
+
+.assignment-file{
+
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.assignment-file a{
+
+    font-weight:600;
+    text-decoration:none;
+}
+
+.assignment-actions{
+
+    display:flex;
+    gap:8px;
+}
+
+
+
+ /* Collect Document */
+
+.document-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 12px 0;
+	background: transparent;
+	border: none;
+	border-radius: 0;
+	box-shadow: none;
+	margin: 0;
+}
+.document-row:not(:last-child) {
+	border-bottom: 1px solid #edf2f7;
+}
+.document-left,
+.document-right {
+	display: flex;
+	align-items: center;
+}
+.document-left label,
+.document-right label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-weight: 500;
+	cursor: pointer;
+}
+.document-row input[type="checkbox"] {
+	width: 16px;
+	height: 16px;
+	cursor: pointer;
+}
+
+.submitted-document-container{
+    margin-top:15px;
+}
+
+.submitted-document-card{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 16px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    margin-bottom:10px;
+    background:#fff;
+}/* ==========================================
+   Required Documents
+========================================== */
+
+.document-selection-card {
+	background: #fff;
+	border-radius: 12px;
+	box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+	overflow: hidden;
+	margin-top: 15px;
+}
+
+.document-selection-header {
+	display: flex;
+	justify-content: space-between;
+	/* align-items: center; */
+	padding: 18px 22px;
+	background: #f8fafc;
+	border-bottom: 1px solid #edf2f7;
+}
+
+.document-selection-header h4 {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+	color: #1f2937;
+}
+.document-selection-body {
+	padding: 6px 0;
+}
+
+/* ==========================================
+   Document Row
+========================================== */
+
+.document-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 16px 22px;
+	transition: all 0.25s ease;
+}
+
+.document-row:not(:last-child) {
+	border-bottom: 1px solid #f1f5f9;
+}
+
+.document-row:hover {
+	background: #f8fafc;
+}
+
+.document-left,
+.document-right {
+	display: flex;
+	align-items: center;
+}
+
+.document-label,
+.mandatory-label {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	cursor: pointer;
+}
+
+.document-label {
+	font-size: 15px;
+	font-weight: 500;
+	color: #374151;
+}
+
+.mandatory-label {
+	font-size: 14px;
+	color: #6b7280;
+}
+
+.document-row input[type="checkbox"] {
+	width: 17px;
+	height: 17px;
+	cursor: pointer;
+}
+
+/* ==========================================
+   Footer
+========================================== */
+
+.document-selection-footer {
+	padding: 18px 22px;
+	background: #fafafa;
+	border-top: 1px solid #edf2f7;
+	text-align: right;
+}
+
+.btn-send-documents {
+	min-width: 220px;
+	height: 42px;
+	border-radius: 8px;
+	font-weight: 600;
+}/* ==========================================
+   Submitted Documents
+========================================== */
+
+.submitted-document-container {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 18px;
+	margin-top: 18px;
+}
+
+.submitted-document-card {
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 10px;
+	padding: 16px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	min-height: 110px;
+	transition: all .25s ease;
+	text-align: center;
+}
+
+.submitted-document-card:hover {
+	border-color: #d1d5db;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, .06);
+	transform: translateY(-2px);
+}
+
+.submitted-document-title {
+	font-size: 15px;
+	font-weight: 600;
+	color: #1f2937;
+	line-height: 20px;
+	word-break: break-word;
+	margin: 0;
+}
+
+.submitted-document-title .text-danger {
+	margin-left: 4px;
+}
+
+.submitted-document-buttons {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+}
+
+.submitted-document-buttons .btn {
+	padding: 6px 14px;
+	border-radius: 6px;
+	font-size: 13px;
+	font-weight: 500;
+	min-width: 72px;
+}
+
+.submitted-document-buttons .btn-success {
+	background: #16a34a;
+	border-color: #16a34a;
+}
+
+.submitted-document-buttons .btn-success:hover {
+	background: #15803d;
+	border-color: #15803d;
+}
+
+.submitted-document-buttons .btn-dark {
+	background: #111827;
+	border-color: #111827;
+	color: #fff;
+}
+
+.submitted-document-buttons .btn-dark:hover {
+	background: #000;
+	border-color: #000;
+	color: #fff;
+}
+
+/* ==========================================
+   Tablet
+========================================== */
+
+@media (max-width: 992px) {
+
+	.submitted-document-container {
+		grid-template-columns: repeat(2, 1fr);
+		gap: 16px;
+	}
+
+	.submitted-document-card {
+		min-height: 105px;
+	}
+
+}
+
+/* ==========================================
+   Mobile
+========================================== */
+
+@media (max-width: 768px) {
+
+	.submitted-document-container {
+		grid-template-columns: 1fr;
+		gap: 14px;
+	}
+
+	.submitted-document-card {
+		padding: 14px;
+		min-height: auto;
+		gap: 10px;
+	}
+
+	.submitted-document-title {
+		font-size: 14px;
+	}
+
+	.submitted-document-buttons {
+		flex-wrap: wrap;
+		justify-content: center;
+	}
+
+	.submitted-document-buttons .btn {
+		font-size: 12px;
+		padding: 7px 12px;
+	}
+
+}
+
+/* ==========================================
+   Small Mobile
+========================================== */
+
+@media (max-width: 480px) {
+
+	.submitted-document-card {
+		padding: 12px;
+	}
+
+	.submitted-document-title {
+		font-size: 13px;
+		line-height: 18px;
+	}
+
+	.submitted-document-buttons {
+		flex-direction: column;
+		width: 100%;
+		gap: 8px;
+	}
+
+	.submitted-document-buttons .btn {
+		width: 100%;
+	}
+
+}

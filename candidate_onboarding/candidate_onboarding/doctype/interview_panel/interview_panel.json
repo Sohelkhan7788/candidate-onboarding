@@ -1,0 +1,284 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "INT-.YYYY.-.#####",
+ "creation": "2026-07-05 13:40:19.227031",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_ukio",
+  "candidate_id",
+  "column_break_nqrh",
+  "candidate_name",
+  "section_break_mxls",
+  "designation",
+  "column_break_xkqw",
+  "function",
+  "section_break_sfau",
+  "location",
+  "column_break_eegu",
+  "education",
+  "section_break_mo9v",
+  "mode",
+  "column_break_m2pv",
+  "date",
+  "column_break_ecvf",
+  "from_time",
+  "column_break_bkym",
+  "from_min",
+  "column_break_rbbh",
+  "to_time",
+  "column_break_5co5",
+  "to_min",
+  "section_break_gnct",
+  "status",
+  "column_break_zpfn",
+  "interview_type",
+  "column_break_gknw",
+  "interviewer",
+  "section_break_rtig",
+  "interview_location",
+  "section_break_aact",
+  "email_content",
+  "candidate",
+  "email_template"
+ ],
+ "fields": [
+  {
+   "columns": 6,
+   "fieldname": "section_break_ukio",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "candidate",
+   "fieldtype": "Link",
+   "label": "Candidate",
+   "options": "Candidate Application"
+  },
+  {
+   "columns": 6,
+   "fieldname": "designation",
+   "fieldtype": "Data",
+   "label": "Designation",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "columns": 6,
+   "fieldname": "function",
+   "fieldtype": "Data",
+   "label": "Function",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "columns": 3,
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "label": "Interview Date",
+   "mandatory_depends_on": "eval:doc.mode==\"Online\" || doc.mode==\"In Person\""
+  },
+  {
+   "columns": 1,
+   "fieldname": "from_time",
+   "fieldtype": "Select",
+   "label": "From Hr",
+   "options": "01\n02\n03\n04\n05\n06\n07\n08\n09\n10\n11\n12",
+   "reqd": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "to_time",
+   "fieldtype": "Select",
+   "label": "To hr",
+   "options": "01\n02\n03\n04\n05\n06\n07\n08\n09\n10\n11\n12",
+   "reqd": 1
+  },
+  {
+   "columns": 3,
+   "fieldname": "mode",
+   "fieldtype": "Select",
+   "label": "Mode ",
+   "options": "Online\nIn Person",
+   "reqd": 1
+  },
+  {
+   "fieldname": "interview_type",
+   "fieldtype": "Link",
+   "label": "Interview Type ",
+   "mandatory_depends_on": "eval:doc.mode==\"Online\" || doc.mode==\"In Person\"",
+   "options": "Interview Type"
+  },
+  {
+   "fieldname": "interviewer",
+   "fieldtype": "Link",
+   "label": "Interviewers",
+   "mandatory_depends_on": "eval:doc.mode==\"Online\" || doc.mode==\"In Person\"",
+   "options": "User"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Pending\nIn Progress\nRejected\nSelected",
+   "reqd": 1
+  },
+  {
+   "fieldname": "candidate_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Candidate ID",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_nqrh",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_mxls",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_xkqw",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_sfau",
+   "fieldtype": "Section Break"
+  },
+  {
+   "columns": 6,
+   "fieldname": "location",
+   "fieldtype": "Data",
+   "label": "Location",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_eegu",
+   "fieldtype": "Column Break"
+  },
+  {
+   "columns": 6,
+   "fieldname": "education",
+   "fieldtype": "Data",
+   "label": "Education",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_mo9v",
+   "fieldtype": "Section Break"
+  },
+  {
+   "columns": 1,
+   "fieldname": "from_min",
+   "fieldtype": "Select",
+   "label": "From Min",
+   "options": "00\n05\n10\n15\n20\n25\n30\n35\n40\n45\n50\n55",
+   "reqd": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "to_min",
+   "fieldtype": "Select",
+   "label": "To Min",
+   "options": "00\n05\n10\n15\n20\n25\n30\n35\n40\n45\n50\n55",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_gnct",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "interview_location",
+   "fieldtype": "Data",
+   "label": "Interview Location",
+   "mandatory_depends_on": "eval:doc.mode==\"In Person\""
+  },
+  {
+   "fieldname": "email_content",
+   "fieldtype": "Text Editor"
+  },
+  {
+   "fieldname": "column_break_m2pv",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_zpfn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_gknw",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_aact",
+   "fieldtype": "Section Break"
+  },
+  {
+   "columns": 6,
+   "fieldname": "candidate_name",
+   "fieldtype": "Data",
+   "label": "Candidate Name",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_bkym",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_rbbh",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_5co5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "email_template",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Email Template",
+   "options": "Email Template"
+  },
+  {
+   "fieldname": "section_break_rtig",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_ecvf",
+   "fieldtype": "Column Break"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-07-09 17:27:19.461131",
+ "modified_by": "Administrator",
+ "module": "Candidate Onboarding",
+ "name": "Interview Panel",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

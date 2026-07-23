@@ -1,0 +1,1254 @@
+let is_auto_rendering = false;
+let is_document_auto_rendering = false;
+
+frappe.ui.form.on("Candidate Application", {
+	refresh(frm) {
+		// Hide Left Sidebar
+		frm.page.wrapper.find(".layout-side-section").hide();
+
+		// Make Main Section Full Width
+		frm.page.wrapper.find(".layout-main-section").css({
+			width: "100%",
+			"max-width": "100%",
+			flex: "1 1 100%",
+		});
+
+		// Hide Comments & Activity Section
+		frm.page.wrapper.find(".form-footer").hide();
+
+		render_journey(frm);
+		render_assignment(frm);
+		render_interview_panel(frm);
+		render_resume(frm);
+		render_assignment_action(frm);
+
+		toggle_assignment_fields(frm);
+
+		toggle_submitted_assignment(frm);
+		render_submitted_assignment(frm);
+
+		render_document(frm);
+		render_submitted_documents(frm);
+
+		// ---------------- Assignment Email ----------------
+
+		if (!frm.doc.email_template) {
+			frm.set_value("email_template", "Assignment mail").then(() => {
+				render_assignment_email(frm);
+			});
+		} else if (!frm.doc.assignment_mail && !frm.doc.email_manually_edited) {
+			render_assignment_email(frm);
+		}
+
+		// ---------------- Document Email ----------------
+
+		if (!frm.doc.document_email_template) {
+			frm.set_value("document_email_template", "Document Collection Email").then(() => {
+				render_document_email(frm);
+			});
+		} else if (!frm.doc.document_mail && !frm.doc.document_email_manually_edited) {
+			render_document_email(frm);
+		}
+	},
+
+	// ---------------- Assignment ----------------
+
+	assignment_link(frm) {
+		toggle_assignment_fields(frm);
+		render_assignment_action(frm);
+		 if (frm.doc.email_manually_edited) {
+				update_assignment_button(frm);
+			} else {
+				render_assignment_email(frm);
+			}
+	},
+
+	assignment_attachment(frm) {
+		toggle_assignment_fields(frm);
+		render_assignment_action(frm);
+		render_assignment(frm);
+		 if (frm.doc.email_manually_edited) {
+				update_assignment_button(frm);
+			} else {
+				render_assignment_email(frm);
+			}
+	},
+
+	email_template(frm) {
+		frm.set_value("email_manually_edited", 0);
+
+		render_assignment_email(frm);
+	},
+
+	assignment_mail(frm) {
+		if (is_auto_rendering) {
+			return;
+		}
+
+		if (!frm.doc.email_manually_edited) {
+			frm.set_value("email_manually_edited", 1);
+		}
+	},
+
+	// ---------------- Document Collection ----------------
+
+	document_email_template(frm) {
+		frm.set_value("document_email_manually_edited", 0);
+
+		render_document_email(frm);
+	},
+
+	document_mail(frm) {
+		if (is_document_auto_rendering) {
+			return;
+		}
+
+		if (!frm.doc.document_email_manually_edited) {
+			frm.set_value("document_email_manually_edited", 1);
+		}
+	},
+});
+function render_journey(frm) {
+	const stages = [
+		"Application Received",
+		"Assignment",
+		"Interview",
+		"Collect Documents",
+		"Offer Letter",
+		"Agreement",
+		"Pre Onboarding",
+		"Final Onboarding",
+	];
+
+	const stageMapping = {
+		"Application Received": { card: "Application Received", color: "green" },
+
+		"Assignment Sent": { card: "Assignment", color: "orange" },
+		"Assignment Submitted": { card: "Assignment", color: "green" },
+
+		"Interview Scheduled": { card: "Interview", color: "orange" },
+		"Interview Completed": { card: "Interview", color: "green" },
+
+		"Documents Requested": { card: "Collect Documents", color: "orange" },
+		"Documents Submitted": { card: "Collect Documents", color: "green" },
+
+		"Offer Letter Sent": { card: "Offer Letter", color: "orange" },
+		"Offer Accepted": { card: "Offer Letter", color: "green" },
+
+		"Agreement Sent": { card: "Agreement", color: "orange" },
+		"Agreement Signed": { card: "Agreement", color: "green" },
+
+		"Pre Onboarding Started": { card: "Pre Onboarding", color: "orange" },
+		"Pre Onboarding Completed": { card: "Pre Onboarding", color: "green" },
+
+		"Final Onboarding Started": { card: "Final Onboarding", color: "orange" },
+		"Employee Onboarded": { card: "Final Onboarding", color: "green" },
+	};
+
+	const current = stageMapping[frm.doc.current_stage] || {
+		card: "Application Received",
+		color: "green",
+	};
+
+	const currentCard = current.card;
+	const currentColor = current.color;
+	const currentIndex = stages.indexOf(currentCard);
+
+	let html = `<div class="journey-container">`;
+
+	stages.forEach((stage, index) => {
+		let cls = "pending";
+
+		// Application Received hamesha green
+		if (stage === "Application Received") {
+			cls = "completed";
+		}
+		// Previous stages green
+		else if (index < currentIndex) {
+			cls = "completed";
+		}
+		// Current stage
+		else if (index === currentIndex) {
+			if (currentColor === "orange") {
+				cls = "active";
+			} else {
+				cls = "completed";
+			}
+		}
+
+		html += `
+			<div class="journey-card ${cls}">
+				<div class="step-number">${index + 1}</div>
+				<div class="step-title">${stage}</div>
+			</div>
+		`;
+
+		// Connector Line
+		if (index !== stages.length - 1) {
+			let line_class = "pending-line";
+
+			// Application Received ke baad wali line hamesha green
+			if (index === 0) {
+				line_class = "completed-line";
+			} else if (index < currentIndex) {
+				line_class = "completed-line";
+			} else if (index === currentIndex && currentColor === "green") {
+				line_class = "completed-line";
+			}
+
+			html += `<div class="journey-line ${line_class}"></div>`;
+		}
+	});
+
+	html += `</div>`;
+
+	frm.fields_dict.journey_html.$wrapper.html(html);
+
+	console.log("Current Stage:", frm.doc.current_stage);
+	console.log("Current:", current);
+	console.log("Current Card:", currentCard);
+	console.log("Current Color:", currentColor);
+	console.log("Current Index:", currentIndex);
+}
+function render_assignment(frm) {
+	const uploaded = frm.doc.assignment_attachment; // Ye database se value leta hai
+
+	// url ko / basis pe array me store krta hai and .pop() is used return last element
+	// so file name is assignment.pdf
+	const file_name = uploaded ? uploaded.split("/").pop() : "";
+
+	const html = `
+		<div class="custom-upload-ui">
+			<div class="assignment-upload-box">
+
+				<div class="upload-status ${uploaded ? "uploaded" : "not-uploaded"}">
+					${
+						uploaded
+							? `<a href="${uploaded}" target="_blank" class="resume-link">${file_name}</a>`
+							: "Not Uploaded"
+					}
+				</div>
+
+				<button type="button" class="btn-upload">
+					${uploaded ? "Remove" : "Upload"}
+				</button>
+				
+				<input
+					type="file"
+					class="resume-file-input"
+					accept=".pdf, .doc, .docx"
+					style= "display:none;"
+				/>
+			</div>
+
+		</div>
+	`;
+
+	// ye frappe ka wrapper used to find the html of any field
+	const wrapper = frm.fields_dict.assignment_attachment.$wrapper;
+
+	// ye field ke andar ka actual input area hota hai
+	const input_wrapper = wrapper.find(".control-input-wrapper");
+
+	// Hide original field
+	input_wrapper.find(".control-input").hide();
+
+	// Remove old custom UI
+	input_wrapper.find(".custom-upload-ui").remove();
+
+	// Append new UI
+	input_wrapper.append(html);
+
+	// Button Click
+	input_wrapper
+		.find(".btn-upload")
+		.off("click")
+		.on("click", function () {
+			// check file already uploaded or not
+			if (uploaded) {
+				frm.set_value("assignment_attachment", "").then(() => {
+					render_assignment(frm);
+					toggle_assignment_fields(frm);
+					render_assignment_action(frm);
+
+					if (frm.doc.email_manually_edited) {
+						update_assignment_button(frm);
+					} else {
+						render_assignment_email(frm);
+					}
+
+
+					frappe.show_alert({
+						message: "Assignment removed successfully",
+						indicator: "orange",
+					});
+				});
+			} else {
+				const file_input = input_wrapper.find(".resume-file-input");
+				file_input.trigger("click");
+
+				file_input.off("change").on("change", function (e) {
+					const file = e.target.files[0];
+
+					if (!file) return;
+
+					upload_assignment(frm, file);
+
+					// same file dobara select krne ke liye
+
+					$(this).val("");
+				});
+			}
+		});
+}
+
+function toggle_assignment_fields(frm) {
+	if (frm.doc.assignment_link) {
+		// Link diya hai → Upload UI hide
+		frm.toggle_display("assignment_link", true);
+		frm.fields_dict.assignment_attachment.$wrapper.hide();
+	} else {
+		// Link nahi hai → Upload UI show
+		frm.fields_dict.assignment_attachment.$wrapper.show();
+
+		// Agar attachment uploaded hai to Link hide
+		frm.toggle_display("assignment_link", !frm.doc.assignment_attachment);
+	}
+
+	frm.refresh_field("assignment_link");
+}
+
+function render_interview_panel(frm) {
+	const html = `
+     <div class="interview-header">
+
+            <button class="btn btn-default btn-sm" id="download_cas">
+                Download CAS Template
+            </button>
+
+            <button class="btn btn-primary btn-sm" id="add_interview">
+                + Add Interview
+            </button>
+
+        </div>
+
+        <div class="interview-table">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Designation</th>
+
+                        <th>Function</th>
+
+                        <th>Date</th>
+
+                        <th>Time</th>
+
+                        <th>Mode</th>
+
+                        <th>Type</th>
+
+                        <th>Interviewer</th>
+
+                        <th>Status</th>
+
+                        <th>CAS</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+
+                        <td colspan="10" class="empty-row">
+
+                            No Records Found
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+    `;
+
+	frm.fields_dict.interview_panel.$wrapper.html(html);
+	load_interviews(frm);
+}
+
+function load_interviews(frm) {
+	frappe.call({
+		method: "candidate_onboarding.candidate_onboarding.doctype.candidate_application.candidate_application.get_interviews",
+
+		args: {
+			candidate: frm.doc.name,
+		},
+
+		callback: function (r) {
+			let rows = "";
+
+			if (r.message && r.message.length) {
+				r.message.forEach(function (i) {
+					rows += `
+
+					<tr>
+
+						<td>${i.designation || ""}</td>
+
+						<td>${i.function || ""}</td>
+
+						<td>${i.date || ""}</td>
+
+						<td>
+
+							${i.from_time || "00"}:${i.from_min || "00"}
+
+							-
+
+							${i.to_time || "00"}:${i.to_min || "00"}
+
+						</td>
+
+						<td>${i.mode || ""}</td>
+
+						<td>${i.interview_type || ""}</td>
+
+						<td>${i.interviewer || ""}</td>
+
+						<td>${i.status || ""}</td>
+
+						<td>-</td>
+
+						<td>
+
+							<a href="/app/interview-panel/${i.name}">
+								<i class="fa fa-pencil"></i>
+							</a>
+
+							&nbsp;&nbsp;
+
+							<a href="#" class="remove-interview" data-name="${i.name}" title="Remove">
+    <i class="fa fa-calendar-times-o"></i>
+</a>
+
+						</td>
+
+					</tr>
+
+					`;
+				});
+			} else {
+				rows = `
+
+				<tr>
+
+					<td colspan="10" class="empty-row">
+
+						No Records Found
+
+					</td>
+
+				</tr>
+
+				`;
+			}
+
+			frm.fields_dict.interview_panel.$wrapper.find("tbody").html(rows);
+		},
+	});
+}
+$(document).on("click", "#add_interview", function () {
+	sessionStorage.setItem("candidate_application", cur_frm.doc.name);
+
+	frappe.new_doc("Interview Panel");
+});
+$(document).on("click", ".remove-interview", function (e) {
+	e.preventDefault();
+
+	let interview_name = $(this).data("name");
+
+	frappe.confirm("Are you sure you want to remove this interview?", function () {
+		frappe.call({
+			method: "frappe.client.delete",
+			args: {
+				doctype: "Interview Panel",
+				name: interview_name,
+			},
+			callback: function () {
+				frappe.show_alert({
+					message: "Interview removed successfully",
+					indicator: "green",
+				});
+
+				load_interviews(cur_frm);
+			},
+		});
+	});
+});
+function render_resume(frm) {
+	const uploaded = frm.doc.resume;
+	const file_name = uploaded ? uploaded.split("/").pop() : "";
+
+	const html = `
+		<div class="custom-resume-ui">
+			<div class="assignment-upload-box">
+
+				<div class="upload-status ${uploaded ? "uploaded" : "not-uploaded"}">
+					${
+						uploaded
+							? `<a href="${uploaded}" target="_blank" class="resume-link">${file_name}</a>`
+							: "Not Uploaded"
+					}
+				</div>
+
+				<button type="button" class="btn-upload">
+					${uploaded ? "Remove" : "Upload"}
+				</button>
+
+				<input
+					type="file"
+					class="resume-file-input"
+					accept=".pdf, .doc, .docx"
+					style= "display:none;"
+				/>
+			</div>
+		</div>
+	`;
+
+	const wrapper = frm.fields_dict.resume.$wrapper;
+	const input_wrapper = wrapper.find(".control-input-wrapper");
+
+	// Hide default attach UI
+	input_wrapper.find(".btn-attach").hide();
+	input_wrapper.find(".attached-file").hide();
+
+	// Remove old custom UI
+	wrapper.find(".custom-resume-ui").remove();
+
+	// Append custom UI
+	input_wrapper.append(html);
+
+	// Button click
+	input_wrapper
+		.find(".btn-upload")
+		.off("click")
+		.on("click", function () {
+			if (uploaded) {
+				frm.set_value("resume", "").then(() => {
+					render_resume(frm);
+
+					frappe.show_alert({
+						message: "Resume removed successfully",
+						indicator: "orange",
+					});
+				});
+			} else {
+				const file_input = input_wrapper.find(".resume-file-input");
+				file_input.trigger("click");
+
+				file_input.off("change").on("change", function (e) {
+					const file = e.target.files[0];
+
+					if (!file) return;
+
+					upload_resume(frm, file);
+
+					// same file dobara select krne ke liye
+
+					$(this).val("");
+				});
+			}
+		});
+}
+
+function upload_resume(frm, file) {
+	let form_data = new FormData();
+	form_data.append("file", file);
+	form_data.append("is_private", 0);
+
+	$.ajax({
+		url: "/api/method/upload_file",
+		type: "POST",
+		data: form_data,
+		processData: false,
+		contentType: false,
+		headers: {
+			"X-Frappe-CSRF-Token": frappe.csrf_token,
+		},
+
+		success: function (r) {
+			if (r.message) {
+				frm.set_value("resume", r.message.file_url).then(() => {
+					render_resume(frm);
+					frappe.show_alert({
+						message: "Resume uploaded successfully",
+						indicator: "green",
+					});
+				});
+			}
+		},
+		error: function () {
+			frappe.msgprint("File upload failed.");
+		},
+	});
+}
+
+function upload_assignment(frm, file) {
+	let form_data = new FormData(); // ye browser ka built-in object hai
+
+	// yahan par actual file upload ho rhi hai
+	form_data.append("file", file);
+
+	// public file
+	form_data.append("is_private", 0);
+
+	// ajax browser reload kiye bina server se contact krta hai
+	$.ajax({
+		url: "/api/method/upload_file", // frappe ka standard api hai
+
+		type: "POST", // Post data bhejta hai and file upload krta hai
+		// get only data read krta hai
+
+		data: form_data, // browser se server ko formdata bhej rha hai
+
+		processData: false,
+
+		contentType: false,
+		headers: {
+			"X-Frappe-CSRF-Token": frappe.csrf_token, // CSRF ek security token hota hai
+		},
+
+		// runs when upload sucessful ho jayenex5
+		success: function (r) {
+			if (r.message) {
+				frm.set_value("assignment_attachment", r.message.file_url).then(() => {
+					render_assignment(frm);
+					toggle_assignment_fields(frm);
+					render_assignment_action(frm);
+
+					if (frm.doc.email_manually_edited) {
+						update_assignment_button(frm);
+					} else {
+						render_assignment_email(frm);
+					}
+
+					frappe.show_alert({
+						message: "Assignment uploaded successfully",
+						indicator: "green",
+					});
+				});
+			}
+		},
+	});
+}
+function call_send_assignment(frm) {
+	frappe.call({
+		method: "candidate_onboarding.candidate_onboarding.doctype.candidate_application.candidate_application.send_assignment",
+
+		args: {
+			docname: frm.doc.name,
+		},
+
+		freeze: true,
+		freeze_message: __("Sending Assignment..."),
+
+		callback: function (r) {
+			if (!r.exc) {
+				frappe.show_alert({
+					message: r.message,
+					indicator: "green",
+				});
+
+				frm.reload_doc().then(() => {
+					render_assignment_action(frm);
+				});
+			}
+		},
+	});
+}
+function send_assignment(frm) {
+	frappe.confirm(
+		["Sent", "Completed"].includes(frm.doc.assignment_status)
+    ? "Do you want to resend the assignment email?"
+    : "Do you want to send the assignment email?",
+
+		function () {
+			if (frm.is_dirty()) {
+				// Unsaved changes hain (email edit, link change, etc.)
+				frm.save().then(() => {
+					call_send_assignment(frm);
+				});
+			} else {
+				// Koi changes nahi hain (Resend case)
+				call_send_assignment(frm);
+			}
+		},
+	);
+}
+
+function render_assignment_action(frm) {
+	
+	if (!frm.doc.assignment_link && !frm.doc.assignment_attachment) {
+		frm.fields_dict.assignment_action.$wrapper.empty();
+		return;
+	}
+
+	frm.fields_dict.assignment_action.$wrapper.html(`
+        <div style="display:flex; justify-content: flex-start;">
+            <button class="btn btn-primary btn-send-assignment">
+                ${
+					["Sent", "Completed"].includes(frm.doc.assignment_status)
+						? "Resend Assignment"
+						: "Send Assignment"
+				}
+            </button>
+        </div>
+    `);
+
+	frm.fields_dict.assignment_action.$wrapper
+		.find(".btn-send-assignment")
+		.off("click")
+		.on("click", function () {
+			console.log("send button clicked");
+			send_assignment(frm);
+		});
+}
+function render_assignment_email(frm) {
+	console.log("assignment_attachment =", frm.doc.assignment_attachment);
+	console.log("assignment_link =", frm.doc.assignment_link);
+	let assignment_submit_url = "";
+
+	if (frm.doc.assignment_token) {
+		assignment_submit_url =
+			window.location.origin + "/submit-assignment/new?token=" + frm.doc.assignment_token;
+	}
+	console.log("Calling get_email_template");
+	console.log({
+		template: frm.doc.email_template,
+		doc: frm.doc,
+		assignment_link: frm.doc.assignment_link,
+		assignment_attachment: frm.doc.assignment_attachment,
+		assignment_submit_url: assignment_submit_url,
+	});
+
+	frappe.call({
+		method: "candidate_onboarding.candidate_onboarding.doctype.candidate_application.candidate_application.get_email_template",
+
+		args: {
+			template: frm.doc.email_template,
+			doc: frm.doc,
+			assignment_link: frm.doc.assignment_link,
+			assignment_attachment: frm.doc.assignment_attachment,
+			assignment_submit_url: assignment_submit_url,
+		},
+
+		callback: function (r) {
+			if (!r.message) return;
+
+			// HR ne manually edit ki hai to overwrite mat karo
+			if (frm.doc.email_manually_edited) {
+				return;
+			}
+
+			is_auto_rendering = true;
+
+			frm.set_value("assignment_mail", r.message).then(() => {
+				is_auto_rendering = false;
+			});
+		},
+	});
+}
+function update_assignment_button(frm) {
+	let assignment_submit_url = "";
+
+	if (frm.doc.assignment_token) {
+		assignment_submit_url =
+			window.location.origin + "/submit-assignment/new?token=" + frm.doc.assignment_token;
+	}
+
+	frappe.call({
+		method: "candidate_onboarding.candidate_onboarding.doctype.candidate_application.candidate_application.get_assignment_button",
+
+		args: {
+			assignment_submit_url: assignment_submit_url,
+		},
+
+		callback: function (r) {
+			if (!r.message) return;
+
+			let html = frm.doc.assignment_mail || "";
+
+			html = html.replace(
+				/<!-- ASSIGNMENT_BUTTON_START -->[\s\S]*?<!-- ASSIGNMENT_BUTTON_END -->/,
+				r.message,
+			);
+
+			frm.set_value("assignment_mail", html);
+		},
+	});
+}
+function toggle_submitted_assignment(frm) {
+	const show = !!frm.doc.submitted_assignment;
+
+	frm.set_df_property("submitted_assignment", "hidden", !show);
+
+	frm.set_df_property("submitted_assignment_html", "hidden", !show);
+}
+function render_submitted_assignment(frm) {
+	if (!frm.doc.submitted_assignment) {
+		frm.set_df_property("submitted_assignment", "hidden", 1);
+
+		return;
+	}
+
+	frm.set_df_property("submitted_assignment", "hidden", 0);
+	const uploaded = frm.doc.submitted_assignment;
+	const file_name = uploaded ? uploaded.split("/").pop() : "";
+
+	const html = `
+		<div class="custom-upload-ui">
+
+			<div class="assignment-upload-box">
+
+				<div class="upload-status ${uploaded ? "uploaded" : "not-uploaded"}">
+
+					${
+						uploaded
+							? `<a href="${uploaded}" target="_blank" class="resume-link">${file_name}</a>`
+							: "Not Submitted"
+					}
+
+				</div>
+
+				${
+					uploaded
+						? `
+						<a
+							href="${uploaded}"
+							target="_blank"
+							class="btn-upload"
+						>
+							View
+						</a>
+						`
+						: ""
+				}
+
+
+			</div>
+
+		</div>
+	`;
+
+	const wrapper = frm.fields_dict.submitted_assignment.$wrapper;
+	const input_wrapper = wrapper.find(".control-input-wrapper");
+
+	// Hide original Attach UI
+	input_wrapper.find(".control-input").hide();
+
+	// Remove old UI
+	input_wrapper.find(".custom-upload-ui").remove();
+
+	// Append custom UI
+	input_wrapper.append(html);
+}
+
+function update_selected_documents(frm) {
+	let selected_documents = [];
+
+	$(".document-checkbox:checked").each(function () {
+		const document_name = $(this).data("document");
+		const row = $(this).closest(".document-row");
+		const mandatory = row.find(".mandatory-checkbox");
+
+		selected_documents.push({
+			document: document_name,
+			mandatory: mandatory.is(":checked") ? 1 : 0,
+		});
+	});
+	console.log(selected_documents);
+	frm.set_value("selected_documents", JSON.stringify(selected_documents)).then(() => {
+		render_document_email(frm);
+	});
+}
+
+function render_document(frm) {
+	frappe.db
+		.get_list("Document Master", {
+			fields: ["name", "document_name"],
+		})
+		.then((docs) => {
+			let html = `
+				<div class="document-selection-card">
+
+					<div class="document-selection-header">
+						<h4>Documents</h4>
+						<h4>Mandatory</h4>
+					</div>
+
+					<div class="document-selection-body">
+
+			`;
+
+			docs.forEach((doc) => {
+				html += `
+					<div class="document-row">
+
+						<div class="document-left">
+							<label class="document-label">
+
+								<input
+									type="checkbox"
+									class="document-checkbox"
+									data-document="${doc.document_name}"
+								>
+
+								<span>${doc.document_name}</span>
+
+							</label>
+						</div>
+
+						<div class="document-right">
+
+							<label class="mandatory-label">
+
+								<input
+									type="checkbox"
+									class="mandatory-checkbox"
+									disabled
+								>
+
+							</label>
+
+						</div>
+
+					</div>
+				`;
+			});
+
+			// Button text decide karo
+			console.log("document_status =", frm.doc.document_status);
+			const button_text =
+				!frm.doc.document_status || frm.doc.document_status == "Not Sent"
+					? "Send Required Documents"
+					: "Resend Required Documents";
+
+			html += `
+					</div>
+
+					<div class="document-selection-footer">
+
+						<button
+							type="button"
+							class="btn btn-primary btn-send-documents">
+
+							${button_text}
+
+						</button>
+
+					</div>
+
+				</div>
+			`;
+
+			// Inject HTML
+			frm.fields_dict.documents.$wrapper.html(html);
+
+			// Restore saved documents
+			const saved_documents = JSON.parse(frm.doc.selected_documents || "[]");
+
+			const submitted_documents = JSON.parse(frm.doc.submitted_documents || "[]");
+			const submitted_map = {};
+			submitted_documents.forEach((d) => {
+				if (d.file_url) {
+					submitted_map[d.document] = true;
+				}
+			});
+
+			saved_documents.forEach((doc) => {
+				const checkbox = $(`.document-checkbox[data-document="${doc.document}"]`);
+
+				if (!checkbox.length) return;
+
+				const row = checkbox.closest(".document-row");
+
+				const mandatory = row.find(".mandatory-checkbox");
+
+				// Restore values
+				checkbox.prop("checked", true);
+
+				if (doc.mandatory) {
+					mandatory.prop("checked", true);
+				}
+
+				// Read Only after Send
+				checkbox.prop("disabled", true);
+				mandatory.prop("disabled", true);
+
+				// Show Submitted badge only if uploaded
+				if (submitted_map[doc.document]) {
+					if (!row.find(".submitted-badge").length) {
+						row.find(".document-left").append(`
+				<span class="badge badge-success submitted-badge ml-2">
+					Submitted
+				</span>
+			`);
+					}
+				}
+			});
+
+			// Button event
+			$(".btn-send-documents")
+				.off("click")
+				.on("click", function () {
+					send_required_documents(frm);
+				});
+
+			// Remove old events
+			$(".document-checkbox, .mandatory-checkbox").off("change");
+
+			// Document checkbox
+			$(".document-checkbox").on("change", function () {
+				const is_selected = $(this).is(":checked");
+
+				const row = $(this).closest(".document-row");
+
+				const mandatory = row.find(".mandatory-checkbox");
+
+				if (is_selected) {
+					mandatory.prop("disabled", false);
+				} else {
+					mandatory.prop("checked", false);
+					mandatory.prop("disabled", true);
+				}
+
+				update_selected_documents(frm);
+				toggle_resend_button(frm);
+			});
+
+			// Mandatory checkbox
+			$(".mandatory-checkbox").on("change", function () {
+				update_selected_documents(frm);
+			});
+			toggle_resend_button(frm)
+		});
+}
+
+function toggle_resend_button(frm) {
+	
+	// First Time Send
+	if (!frm.doc.document_status || frm.doc.document_status === "Not Sent") {
+		$(".btn-send-documents").prop("disabled", false);
+		return;
+	}
+
+	const submitted_documents = JSON.parse(frm.doc.submitted_documents || "[]");
+
+	// Uploaded Documents ka Set
+
+	const submitted_set = new Set(
+		submitted_documents.filter(d => d.file_url).map(d => d.document.trim().toLowerCase())
+	);
+	let has_new_document = false;
+
+	$(".document-checkbox:checked").each(function () {
+		const document_name = $(this).data("document").trim().toLowerCase();
+
+		if (!submitted_set.has(document_name)) {
+			has_new_document = true;
+			return false; // break loop
+		}
+
+	})
+	$(".btn-send-documents").prop("disabled", !has_new_document);
+	
+}
+
+function send_required_documents(frm) {
+	if (frm.is_dirty()) {
+		frm.save().then(() => {
+			call_send_required_documents(frm);
+		});
+	} else {
+		call_send_required_documents(frm);
+	}
+}
+function render_document_email(frm) {
+	// Email Template select nahi hai to kuch mat karo
+	if (!frm.doc.document_email_template) {
+		return;
+	}
+
+	let document_submit_url = "";
+
+	if (frm.doc.document_token) {
+		document_submit_url =
+			window.location.origin + "/submit-documents/new?token=" + frm.doc.document_token;
+	}
+
+	frappe.call({
+		method: "candidate_onboarding.candidate_onboarding.doctype.candidate_application.candidate_application.get_document_email_template",
+
+		args: {
+			template: frm.doc.document_email_template,
+			doc: frm.doc,
+			document_submit_url: document_submit_url,
+		},
+
+		callback: function (r) {
+			if (!r.message) {
+				return;
+			}
+
+			is_document_auto_rendering = true;
+
+			frm.set_value("document_mail", r.message).then(() => {
+				is_document_auto_rendering = false;
+			});
+		},
+	});
+}
+function call_send_required_documents(frm) {
+	frappe.call({
+		method: "candidate_onboarding.candidate_onboarding.doctype.candidate_application.candidate_application.send_required_documents",
+
+		args: {
+			docname: frm.doc.name,
+		},
+
+		callback: function (r) {
+			if (!r.exc) {
+				frappe.show_alert({
+					message: r.message,
+					indicator: "green",
+				});
+
+				frm.reload_doc();
+			}
+		},
+	});
+}
+function render_submitted_documents(frm) {
+
+	let wrapper = frm.fields_dict.submitted_documents_html.$wrapper;
+
+	wrapper.empty();
+
+	let documents = [];
+
+	try {
+		documents = JSON.parse(frm.doc.submitted_documents || "[]");
+	} catch (e) {
+		console.error(e);
+		documents = [];
+	}
+
+	// Sirf uploaded documents show karo
+	documents = documents.filter((doc) => doc.file_url);
+
+	if (!documents.length) {
+		wrapper.html(`
+			<div class="text-muted text-center p-4">
+				No Submitted Documents
+			</div>
+		`);
+		return;
+	}
+
+	let html = `
+		<div class="submitted-document-container">
+	`;
+
+	documents.forEach((doc) => {
+		html += `
+			<div class="submitted-document-card">
+
+				<div>
+
+					<div class="submitted-document-title">
+
+						${doc.document}
+
+						${doc.mandatory ? `<span class="text-danger">*</span>` : ""}
+
+					</div>
+				</div>
+
+				<div class="submitted-document-buttons">
+
+					<a
+						href="${doc.file_url}"
+						target="_blank"
+						class="btn btn-success btn-sm">
+
+						View
+
+					</a>
+
+					<button
+						type="button"
+						class="btn btn-dark btn-sm remove-document"
+						data-document="${doc.document}">
+
+						Remove
+
+					</button>
+
+				</div>
+
+			</div>
+		`;
+	});
+
+	html += `</div>`;
+
+	wrapper.html(html);
+
+	// Remove Event
+	wrapper
+		.find(".remove-document")
+		.off("click")
+		.on("click", function () {
+			remove_submitted_document(frm, $(this).data("document"));
+		});
+}
+$(document)
+	.off("click", ".remove-document")
+	.on("click", ".remove-document", function () {
+		const document_name = $(this).data("document");
+
+		frappe.confirm(
+			`Are you sure you want to remove <b>${document_name}</b>?`,
+
+			function () {
+				// YES
+				frappe.call({
+					method: "candidate_onboarding.candidate_onboarding.doctype.candidate_application.candidate_application.remove_submitted_document",
+
+					args: {
+						candidate: cur_frm.doc.name,
+						document_name: document_name,
+					},
+
+					callback: function () {
+						cur_frm.reload_doc();
+					},
+				});
+			},
+
+			function () {
+				// NO
+			},
+		);
+	});

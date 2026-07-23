@@ -1,47 +1,55 @@
 {
  "actions": [],
  "allow_rename": 1,
- "creation": "2026-07-01 11:47:14.374092",
+ "autoname": "JOB-OPN-.YYYY._.####",
+ "creation": "2026-07-01 15:36:56.139644",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "section_break_3ms9",
+  "section_break_ooqc",
   "member_type",
   "location",
   "experience_level",
   "status",
-  "column_break_0u14",
+  "column_break_s7rk",
   "job_id",
   "designation",
   "function",
   "education",
-  "description_section",
+  "section_break_cviz",
   "description",
-  "skills_section",
-  "skills"
+  "section_break_n7kp",
+  "skills",
+  "key_responsibility_section",
+  "key_responsibility",
+  "publish"
  ],
  "fields": [
   {
-   "fieldname": "section_break_3ms9",
+   "fieldname": "section_break_ooqc",
    "fieldtype": "Section Break"
   },
   {
    "fieldname": "member_type",
-   "fieldtype": "Data",
-   "label": "Member Type"
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Member Type",
+   "options": "User",
+   "reqd": 1
   },
   {
    "fieldname": "location",
-   "fieldtype": "Small Text",
+   "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Location",
    "reqd": 1
   },
   {
    "fieldname": "experience_level",
-   "fieldtype": "Data",
+   "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Experience Level",
+   "options": "Fresher\n0-1 Years\n1-2 Years\n2-3 Years\n3-5 Years\n5+ Years",
    "reqd": 1
   },
   {
@@ -53,19 +61,21 @@
    "reqd": 1
   },
   {
-   "fieldname": "column_break_0u14",
+   "fieldname": "column_break_s7rk",
    "fieldtype": "Column Break"
   },
   {
    "fieldname": "job_id",
    "fieldtype": "Data",
-   "label": "Job ID"
+   "label": "Job ID",
+   "read_only": 1,
+   "unique": 1
   },
   {
    "fieldname": "designation",
-   "fieldtype": "Data",
-   "in_list_view": 1,
+   "fieldtype": "Link",
    "label": "Designation",
+   "options": "Designation",
    "reqd": 1
   },
   {
@@ -81,7 +91,7 @@
    "reqd": 1
   },
   {
-   "fieldname": "description_section",
+   "fieldname": "section_break_cviz",
    "fieldtype": "Section Break",
    "label": "Description"
   },
@@ -90,22 +100,38 @@
    "fieldtype": "Text Editor"
   },
   {
-   "fieldname": "skills_section",
+   "fieldname": "section_break_n7kp",
    "fieldtype": "Section Break",
    "label": "Skills"
   },
   {
    "fieldname": "skills",
    "fieldtype": "Text Editor"
+  },
+  {
+   "default": "0",
+   "fieldname": "publish",
+   "fieldtype": "Check",
+   "label": "Publish on website"
+  },
+  {
+   "fieldname": "key_responsibility_section",
+   "fieldtype": "Section Break",
+   "label": "Key Responsibility"
+  },
+  {
+   "fieldname": "key_responsibility",
+   "fieldtype": "Text Editor"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-07-01 11:59:37.423978",
+ "modified": "2026-07-01 17:38:44.034030",
  "modified_by": "Administrator",
  "module": "Candidate Onboarding",
  "name": "Job Open",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {
@@ -116,7 +142,7 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "System Manager",
+   "role": "HR User",
    "share": 1,
    "write": 1
   }

@@ -1,4 +1,4 @@
-# Copyright (c) 2026, Sohel Khan and Contributors
+# Copyright (c) 2026, sohel khan and Contributors
 # See license.txt
 
 # import frappe

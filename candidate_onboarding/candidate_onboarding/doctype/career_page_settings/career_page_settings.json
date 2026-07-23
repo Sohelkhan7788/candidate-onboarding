@@ -1,0 +1,91 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-07-02 11:40:11.808083",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_pcig",
+  "company_name",
+  "company_logo",
+  "header_title",
+  "header_subtitle",
+  "header_background_image",
+  "background_color",
+  "text_color",
+  "show_hero_banner"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_pcig",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "company_logo",
+   "fieldtype": "Attach Image",
+   "label": "Company Logo"
+  },
+  {
+   "fieldname": "header_title",
+   "fieldtype": "Data",
+   "label": "Header Title"
+  },
+  {
+   "fieldname": "header_subtitle",
+   "fieldtype": "Small Text",
+   "label": "Header Subtitle"
+  },
+  {
+   "fieldname": "header_background_image",
+   "fieldtype": "Attach Image",
+   "label": "Header Background Image"
+  },
+  {
+   "fieldname": "background_color",
+   "fieldtype": "Color",
+   "label": "Background Color"
+  },
+  {
+   "fieldname": "text_color",
+   "fieldtype": "Color",
+   "label": "Text Color"
+  },
+  {
+   "default": "0",
+   "fieldname": "show_hero_banner",
+   "fieldtype": "Check",
+   "label": "Show Hero Banner"
+  },
+  {
+   "fieldname": "company_name",
+   "fieldtype": "Data",
+   "label": "Company Name"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-07-02 12:40:51.657233",
+ "modified_by": "Administrator",
+ "module": "Candidate Onboarding",
+ "name": "Career Page Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

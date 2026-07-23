@@ -1,0 +1,158 @@
+
+/* ===========================================
+   Hide Header & Footer
+=========================================== */
+
+/* Header */
+header,
+.navbar,
+.website-header,
+.navbar-expand-lg,
+.web-footer,
+.page-header,
+.page-head,
+#navbar,
+nav,
+.navbar-light,
+.navbar-dark {
+    display: none !important;
+}
+
+/* Footer */
+footer,
+.website-footer,
+.web-footer,
+#footer,
+footer.footer,
+.layout-footer {
+    display: none !important;
+}
+
+/* Remove extra top spacing */
+body {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+.web-form-wrapper {
+    margin-top: 20px !important;
+}
+
+
+
+/* ===========================================
+   Upload UI
+=========================================== */
+
+.assignment-upload-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    width: 100%;
+    box-sizing: border-box;
+
+    border: 2px dashed #d6d6d6;
+    border-radius: 10px;
+    padding: 20px;
+    background: #fafafa;
+    transition: .3s;
+}
+
+.assignment-upload-box:hover {
+    border-color: #0d6efd;
+    background: #f8fbff;
+}
+
+.upload-status {
+    flex: 1;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    word-break: break-word;
+}
+
+.btn-upload {
+    flex-shrink: 0;
+    min-width: 140px;
+    background: black;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.btn-upload:hover {
+    background: rgb(180, 180, 180);
+}
+@media (max-width: 768px) {
+
+    .web-form-wrapper {
+        width: calc(100% - 24px);
+        margin: 12px;
+        padding: 16px;
+        box-sizing: border-box;
+    }
+
+    .assignment-upload-box {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+        padding: 15px;
+    }
+
+    .upload-status {
+        margin-bottom: 10px;
+    }
+
+    .btn-upload {
+        width: 100%;
+        min-width: unset;
+    }
+
+    .web-form-actions {
+        flex-direction: column;
+    }
+
+    .web-form-actions .btn {
+        width: 100%;
+    }
+}
+@media (max-width:480px){
+
+    .assignment-upload-box{
+        padding:12px;
+    }
+
+    .upload-status{
+        font-size:14px;
+    }
+
+    .btn-upload{
+        width:100%;
+        font-size:14px;
+        padding:10px;
+    }
+}
+.assignment-view-box{
+
+    border:1px solid #ddd;
+
+    padding:18px;
+
+    border-radius:8px;
+
+    margin-bottom:20px;
+
+    background:#fafafa;
+
+}
+
+.assignment-file{
+
+    margin-top:10px;
+
+}

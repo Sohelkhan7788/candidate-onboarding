@@ -1,0 +1,144 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-07-15 17:29:36.104780",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_uuri",
+  "candidate_id",
+  "column_break_gxcl",
+  "candidate_name",
+  "section_break_swe2",
+  "designation",
+  "column_break_cit0",
+  "function",
+  "column_break_ptun",
+  "education",
+  "section_break_ofqi",
+  "location",
+  "document_token",
+  "candidate_info",
+  "candidate_application",
+  "required_documents",
+  "document_json",
+  "status"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_uuri",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "document_token",
+   "fieldtype": "Read Only",
+   "label": "Document Token"
+  },
+  {
+   "fieldname": "document_json",
+   "fieldtype": "Long Text",
+   "label": "Document Json"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Not Sent\nSent\nPartially Submitted\nCompleted"
+  },
+  {
+   "fieldname": "required_documents",
+   "fieldtype": "Text",
+   "label": "Required Documents"
+  },
+  {
+   "fieldname": "candidate_application",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Candidate Application",
+   "options": "Candidate Application"
+  },
+  {
+   "fieldname": "candidate_info",
+   "fieldtype": "Text",
+   "hidden": 1,
+   "label": "Candidate Information"
+  },
+  {
+   "fieldname": "candidate_id",
+   "fieldtype": "Read Only",
+   "label": "Candidate ID"
+  },
+  {
+   "fieldname": "column_break_gxcl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "candidate_name",
+   "fieldtype": "Read Only",
+   "label": "Candidate Name"
+  },
+  {
+   "fieldname": "section_break_swe2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "designation",
+   "fieldtype": "Read Only",
+   "label": "Designation"
+  },
+  {
+   "fieldname": "column_break_cit0",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "function",
+   "fieldtype": "Read Only",
+   "label": "Function"
+  },
+  {
+   "fieldname": "column_break_ptun",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "education",
+   "fieldtype": "Read Only",
+   "label": "Education"
+  },
+  {
+   "fieldname": "section_break_ofqi",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Read Only",
+   "label": "Location"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-07-22 11:29:52.165640",
+ "modified_by": "Administrator",
+ "module": "Candidate Onboarding",
+ "name": "Document Submission",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

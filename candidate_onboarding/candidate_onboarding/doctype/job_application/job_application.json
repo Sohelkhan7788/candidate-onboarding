@@ -1,0 +1,258 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "JOB-APP-.YYYY.-.#####",
+ "creation": "2026-07-02 14:29:53.292022",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "job_information_section",
+  "job_id",
+  "column_break_rwti",
+  "section_break_m3be",
+  "designation",
+  "function",
+  "location",
+  "education",
+  "experience_level",
+  "member_type",
+  "section_break_v8or",
+  "first_name_as_per_aadhar",
+  "address_as_per_aadhar",
+  "gender",
+  "country",
+  "1st_preferred_location",
+  "known_contacts_in_kla_if_any",
+  "column_break_6i8h",
+  "middle_name_as_per_aadhar",
+  "postal_address",
+  "email",
+  "state",
+  "2nd_preferred_location",
+  "intership_from_date",
+  "column_break_qkbk",
+  "last_name_as_per_aadhar",
+  "mobile_number",
+  "city",
+  "resume",
+  "internship_to_date",
+  "source_detail_section",
+  "source_of_application"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_v8or",
+   "fieldtype": "Section Break",
+   "label": "Candidate Details"
+  },
+  {
+   "fieldname": "first_name_as_per_aadhar",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "First Name (as per aadhar)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "address_as_per_aadhar",
+   "fieldtype": "Long Text",
+   "in_list_view": 1,
+   "label": "Address (as per aadhar)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "gender",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Gender",
+   "options": "Male\nFemale\nOther",
+   "reqd": 1
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Country",
+   "options": "Country",
+   "reqd": 1
+  },
+  {
+   "fieldname": "1st_preferred_location",
+   "fieldtype": "Select",
+   "label": "1st Preferred Location",
+   "options": "Jaipur\nDelhi\nGurugram\nNoida\nPune\nBengaluru\nHyderabad\nMumbai\nRemote",
+   "reqd": 1
+  },
+  {
+   "fieldname": "known_contacts_in_kla_if_any",
+   "fieldtype": "Data",
+   "label": "Known contacts in ABC (if any)"
+  },
+  {
+   "fieldname": "column_break_6i8h",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "middle_name_as_per_aadhar",
+   "fieldtype": "Data",
+   "label": "Middle Name (as per aadhar)"
+  },
+  {
+   "fieldname": "postal_address",
+   "fieldtype": "Long Text",
+   "label": "Postal Address",
+   "reqd": 1
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Markdown Editor",
+   "label": "Email",
+   "reqd": 1
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Data",
+   "label": "State",
+   "reqd": 1
+  },
+  {
+   "fieldname": "2nd_preferred_location",
+   "fieldtype": "Select",
+   "label": "2nd Preferred Location",
+   "options": "Jaipur\nDelhi\nGurugram\nNoida\nPune\nBengaluru\nHyderabad\nMumbai\nRemote"
+  },
+  {
+   "fieldname": "column_break_qkbk",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_name_as_per_aadhar",
+   "fieldtype": "Data",
+   "label": "Last Name (as per aadhar)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "mobile_number",
+   "fieldtype": "Phone",
+   "label": "Mobile Number",
+   "reqd": 1
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Data",
+   "label": "City",
+   "reqd": 1
+  },
+  {
+   "fieldname": "internship_to_date",
+   "fieldtype": "Date",
+   "label": "Internship To Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "source_detail_section",
+   "fieldtype": "Section Break",
+   "label": "Source Detail"
+  },
+  {
+   "fieldname": "source_of_application",
+   "fieldtype": "Select",
+   "label": "Source of application",
+   "options": "Company Website\nLinkedIn\nNaukri\nIndeed\nReferral\nCampus Placement\nWalk-in\nConsultancy\nOther"
+  },
+  {
+   "fieldname": "job_information_section",
+   "fieldtype": "Section Break",
+   "label": "Job Information"
+  },
+  {
+   "fieldname": "designation",
+   "fieldtype": "Data",
+   "label": "Designation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "function",
+   "fieldtype": "Data",
+   "label": "Function",
+   "read_only": 1
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Data",
+   "label": "Location",
+   "read_only": 1
+  },
+  {
+   "fieldname": "education",
+   "fieldtype": "Data",
+   "label": "Education",
+   "read_only": 1
+  },
+  {
+   "fieldname": "experience_level",
+   "fieldtype": "Data",
+   "label": "Experience Level",
+   "read_only": 1
+  },
+  {
+   "fieldname": "member_type",
+   "fieldtype": "Data",
+   "label": "Member Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_rwti",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_m3be",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "job_id",
+   "fieldtype": "Data",
+   "label": "Job ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "resume",
+   "fieldtype": "Text",
+   "label": "Resume(Maximum Upload size is 5MB)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "intership_from_date",
+   "fieldtype": "Date",
+   "label": "Intership From Date",
+   "reqd": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-07-09 11:14:40.357227",
+ "modified_by": "Administrator",
+ "module": "Candidate Onboarding",
+ "name": "Job Application",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

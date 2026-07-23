@@ -1,0 +1,659 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "CAN-.YYYY.-.#####",
+ "creation": "2026-07-03 17:10:29.810643",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_andx",
+  "details_section",
+  "member_type",
+  "column_break_sfop",
+  "candidate_id",
+  "column_break_bs7w",
+  "designation",
+  "section_break_gqq9",
+  "location",
+  "column_break_gvl4",
+  "job_id",
+  "column_break_7htm",
+  "education",
+  "section_break_ffg6",
+  "preferred_location",
+  "column_break_xjsv",
+  "2nd_preferred_location",
+  "column_break_buse",
+  "function",
+  "section_break_ev5c",
+  "experience_level",
+  "column_break_7nrj",
+  "known_contact_in_abc_if_any",
+  "column_break_7oq5",
+  "source_detail_section",
+  "source_of_application",
+  "column_break_9kao",
+  "does_anyone_in_abc_knowns_you",
+  "candidate_details_section",
+  "first_name_as_per_aadhar",
+  "column_break_qnwu",
+  "middle_name_as_per_aadhar",
+  "column_break_4btc",
+  "last_name_as_per_aadhar",
+  "section_break_jjvy",
+  "gender",
+  "column_break_a2tn",
+  "email",
+  "column_break_jzhy",
+  "mobile_number",
+  "section_break_uxbl",
+  "country",
+  "column_break_g113",
+  "state",
+  "column_break_r8dh",
+  "city",
+  "section_break_9z0d",
+  "total_experience_years",
+  "column_break_4ofi",
+  "notice_period_in_days",
+  "column_break_tcr8",
+  "resume",
+  "section_break_1ggj",
+  "current_salary_inr_per_annum",
+  "column_break_irtq",
+  "candidate_postal_address",
+  "column_break_huxy",
+  "applied_date",
+  "section_break_cjuu",
+  "address_as_per_aadhar",
+  "column_break_2y9z",
+  "salary_expectation_section",
+  "expected_salary_inr_per_annum",
+  "section_break_bdh2",
+  "status",
+  "column_break_q3pi",
+  "current_stage",
+  "journey_tab",
+  "journey_tracker_section",
+  "journey_html",
+  "assignment_tab",
+  "assignment_link",
+  "email_manually_edited",
+  "column_break_03nc",
+  "assignment_attachment",
+  "section_break_dw12",
+  "assignment_action",
+  "section_break_q6t8",
+  "submitted_assignment",
+  "column_break_efqm",
+  "section_break_7tms",
+  "email_template",
+  "assignment_status",
+  "assignment_mail",
+  "assignment_token",
+  "interview_tab",
+  "interview_panel",
+  "collect_document_tab",
+  "document_token",
+  "document_email_manually_edited",
+  "documents",
+  "selected_documents",
+  "submitted_documents_section",
+  "submitted_documents_html",
+  "submitted_documents",
+  "document_status",
+  "document_mail",
+  "document_email_template"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_andx",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "member_type",
+   "fieldtype": "Data",
+   "label": "Member Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_sfop",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "candidate_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Candidate ID",
+   "mandatory_depends_on": "eval:doc.designation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_bs7w",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "designation",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Designation",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_gqq9",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Location",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_gvl4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "job_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Job ID",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_7htm",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "education",
+   "fieldtype": "Data",
+   "label": "Education",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_ffg6",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "preferred_location",
+   "fieldtype": "Select",
+   "label": "Preferred Location",
+   "options": "Jaipur\nDelhi\nGurugram\nNoida\nPune\nBengaluru\nHyderabad\nMumbai\nRemote",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_xjsv",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "2nd_preferred_location",
+   "fieldtype": "Select",
+   "label": "2nd Preferred Location",
+   "options": "Jaipur\nDelhi\nGurugram\nNoida\nPune\nBengaluru\nHyderabad\nMumbai\nRemote",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_buse",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "function",
+   "fieldtype": "Data",
+   "label": "Function",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_ev5c",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "experience_level",
+   "fieldtype": "Data",
+   "label": "Experience Level",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_7nrj",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "known_contact_in_abc_if_any",
+   "fieldtype": "Data",
+   "label": "Known contact in ABC (if any)"
+  },
+  {
+   "fieldname": "source_detail_section",
+   "fieldtype": "Section Break",
+   "label": "Source Detail"
+  },
+  {
+   "fieldname": "source_of_application",
+   "fieldtype": "Select",
+   "label": "Source of application",
+   "options": "Company Website\nLinkedIn\nNaukri\nIndeed\nReferral\nCampus Placement\nWalk-in\nConsultancy\nOther",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_9kao",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "does_anyone_in_abc_knowns_you",
+   "fieldtype": "Data",
+   "label": "Does anyone in ABC Knowns you?",
+   "mandatory_depends_on": "eval:doc.candidate_id"
+  },
+  {
+   "fieldname": "candidate_details_section",
+   "fieldtype": "Section Break",
+   "label": "Candidate Details"
+  },
+  {
+   "fieldname": "first_name_as_per_aadhar",
+   "fieldtype": "Data",
+   "label": "First Name (as per aadhar)",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_qnwu",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "middle_name_as_per_aadhar",
+   "fieldtype": "Data",
+   "label": "Middle Name (as per aadhar)"
+  },
+  {
+   "fieldname": "column_break_4btc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_name_as_per_aadhar",
+   "fieldtype": "Data",
+   "label": "Last Name (as per aadhar)",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_jjvy",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "gender",
+   "fieldtype": "Select",
+   "label": "Gender",
+   "options": "Male\nFemale\nOther",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_a2tn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_jzhy",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "mobile_number",
+   "fieldtype": "Phone",
+   "label": "Mobile Number",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_uxbl",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "label": "Country",
+   "options": "Country",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_g113",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Data",
+   "label": "State",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_r8dh",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Data",
+   "label": "City",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_9z0d",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "total_experience_years",
+   "fieldtype": "Data",
+   "label": "Total Experience (Years)",
+   "mandatory_depends_on": "eval:doc.candidate_id"
+  },
+  {
+   "fieldname": "column_break_4ofi",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "notice_period_in_days",
+   "fieldtype": "Data",
+   "label": "Notice Period (In days)",
+   "mandatory_depends_on": "eval:doc.candidate_id"
+  },
+  {
+   "fieldname": "column_break_tcr8",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "resume",
+   "fieldtype": "Attach",
+   "label": "Resume",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_1ggj",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "current_salary_inr_per_annum",
+   "fieldtype": "Data",
+   "label": "Current Salary (INR per annum)",
+   "mandatory_depends_on": "eval:doc.candidate_id;"
+  },
+  {
+   "fieldname": "column_break_irtq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "candidate_postal_address",
+   "fieldtype": "Data",
+   "label": "Candidate Postal Address"
+  },
+  {
+   "fieldname": "column_break_huxy",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "applied_date",
+   "fieldtype": "Data",
+   "label": "Applied Date"
+  },
+  {
+   "fieldname": "section_break_cjuu",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "address_as_per_aadhar",
+   "fieldtype": "Data",
+   "label": "Address (as per aadhar)"
+  },
+  {
+   "fieldname": "salary_expectation_section",
+   "fieldtype": "Section Break",
+   "label": "Salary Expectation"
+  },
+  {
+   "fieldname": "expected_salary_inr_per_annum",
+   "fieldtype": "Currency",
+   "label": "Expected Salary (INR per annum)",
+   "mandatory_depends_on": "eval:doc.candidate_id"
+  },
+  {
+   "fieldname": "section_break_bdh2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "mandatory_depends_on": "eval:doc.candidate_id",
+   "options": "Pending\nIn Progress\nRejected\nSelected"
+  },
+  {
+   "fieldname": "column_break_q3pi",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "current_stage",
+   "fieldtype": "Select",
+   "label": "Current Stage",
+   "options": "Application Received\nAssignment Sent\nAssignment Submitted\nInterview Scheduled\nInterview Completed\nDocuments Requested\nDocuments Submitted\nOffer Letter Sent\nOffer Accepted\nAgreement Sent\nAgreement Signed\nPre Onboarding Started\nPre Onboarding Completed\nFinal Onboarding Started\nEmployee Onboarded",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_7oq5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "journey_tab",
+   "fieldtype": "Tab Break",
+   "label": "Journey"
+  },
+  {
+   "fieldname": "journey_tracker_section",
+   "fieldtype": "Section Break",
+   "label": "Journey Tracker"
+  },
+  {
+   "fieldname": "journey_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "assignment_tab",
+   "fieldtype": "Tab Break",
+   "label": "Assignment"
+  },
+  {
+   "fieldname": "assignment_attachment",
+   "fieldtype": "Text",
+   "label": "Assignment Attachment"
+  },
+  {
+   "fieldname": "column_break_03nc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "assignment_link",
+   "fieldtype": "Data",
+   "label": "Assignment Link"
+  },
+  {
+   "fieldname": "section_break_7tms",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "assignment_mail",
+   "fieldtype": "Text Editor",
+   "label": "Assignment "
+  },
+  {
+   "fieldname": "email_template",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Email Template",
+   "options": "Email Template",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_2y9z",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "interview_tab",
+   "fieldtype": "Tab Break",
+   "label": "Interview"
+  },
+  {
+   "fieldname": "interview_panel",
+   "fieldtype": "HTML",
+   "label": "Interview List"
+  },
+  {
+   "fieldname": "assignment_status",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Assignment Status",
+   "options": "Pending\nSent\nCompleted"
+  },
+  {
+   "fieldname": "assignment_action",
+   "fieldtype": "HTML",
+   "label": "Assignment Action"
+  },
+  {
+   "fieldname": "section_break_dw12",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "email_manually_edited",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": " Email Manually Edited",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_efqm",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_q6t8",
+   "fieldtype": "Section Break",
+   "label": "Submitted Assignment"
+  },
+  {
+   "fieldname": "submitted_assignment",
+   "fieldtype": "Attach"
+  },
+  {
+   "fieldname": "assignment_token",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Assignment Token"
+  },
+  {
+   "fieldname": "collect_document_tab",
+   "fieldtype": "Tab Break",
+   "label": "Collect Document"
+  },
+  {
+   "fieldname": "document_token",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Document Token"
+  },
+  {
+   "fieldname": "document_status",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Document Status",
+   "options": "Not Sent\nSent\nPartially Submitted\nCompleted\nRejected"
+  },
+  {
+   "fieldname": "selected_documents",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "label": "Selected Documents"
+  },
+  {
+   "fieldname": "documents",
+   "fieldtype": "HTML",
+   "label": "Documents"
+  },
+  {
+   "fieldname": "document_email_template",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Document Email Template",
+   "options": "Email Template"
+  },
+  {
+   "fieldname": "document_mail",
+   "fieldtype": "Text Editor",
+   "label": "Template"
+  },
+  {
+   "default": "0",
+   "fieldname": "document_email_manually_edited",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Document Email Manually Edited"
+  },
+  {
+   "fieldname": "submitted_documents_section",
+   "fieldtype": "Section Break",
+   "label": "Submitted Documents"
+  },
+  {
+   "fieldname": "submitted_documents_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "submitted_documents",
+   "fieldtype": "Long Text",
+   "hidden": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-07-22 17:19:12.128540",
+ "modified_by": "Administrator",
+ "module": "Candidate Onboarding",
+ "name": "Candidate Application",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

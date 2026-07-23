@@ -1,4 +1,4 @@
-// Copyright (c) 2026, Sohel Khan and contributors
+// Copyright (c) 2026, sohel khan and contributors
 // For license information, please see license.txt
 
 // frappe.ui.form.on("Job Open", {

@@ -1,0 +1,157 @@
+/* ==========================================
+   Hide ERPNext Header
+========================================== */
+
+.navbar,
+.navbar.navbar-expand,
+#navbar-breadcrumbs,
+header,
+header.navbar {
+	display: none !important;
+}
+
+/* ==========================================
+   Hide Website Footer
+========================================== */
+
+footer,
+.footer,
+.web-footer,
+.website-footer {
+	display: none !important;
+}
+
+/* ==========================================
+   Remove Top Space
+========================================== */
+
+body {
+	padding-top: 0 !important;
+}
+
+.page_content,
+.page-content,
+.website-content,
+.web-page-content {
+	padding-top: 0 !important;
+	margin-top: 0 !important;
+}
+
+/* ==========================================
+   Full Width Layout
+========================================== */
+
+.container,
+.container-xl,
+.container-lg,
+.container-md {
+	max-width: 100% !important;
+	width: 100% !important;
+	padding-left: 20px !important;
+	padding-right: 20px !important;
+}
+
+/* ==========================================
+   Prevent Horizontal Scroll
+========================================== */
+
+html,
+body {
+	overflow-x: hidden;
+}
+
+
+
+.documents-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+}
+
+.document-card{
+    border:1px solid #ddd;
+    border-radius:10px;
+    padding:18px;
+    background:#fff;
+    min-height:100px;
+
+    display:flex;
+    flex-direction:column;
+    
+}
+
+.document-title{
+    font-size:16px;
+    font-weight:600;
+    margin-bottom:15px;
+}
+
+.document-right{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+}
+
+.document-status{
+    font-size:14px;
+    color:#16a34a;
+    font-weight:500;
+}
+
+.document-actions{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    width:100%;
+}
+
+.document-actions .btn{
+    width:auto !important;
+    margin:0 !important;
+}
+.btn:hover{
+     background-color: #797979; /* Darker grey on hover */
+  cursor: pointer;
+}
+
+.btn-upload-document{
+    min-width:120px;
+}
+
+.uploaded-file-name{
+    word-break:break-word;
+    font-size:13px;
+    color:#555;
+}
+.mandatory-star{
+    color: red;
+}
+
+@media(max-width:992px){
+    .documents-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:576px){
+
+    .documents-grid{
+        grid-template-columns:1fr;
+    }
+
+    .document-actions{
+        flex-direction:column;
+        width:100%;
+    }
+
+    .document-actions .btn{
+        width:100% !important;
+    }
+
+    .btn-upload-document{
+        width:100%;
+    }
+}
