@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ### Candidate Onboarding
 
 candidate onboarding
@@ -31,3 +32,6 @@ Pre-commit is configured to use the following tools for checking and formatting 
 ### License
 
 mit
+=======
+# candidate-onboarding
+>>>>>>> ce887a9cb049d2b4f0d71fed60f392d21cf40291
