@@ -1,0 +1,52 @@
+/* ==========================================
+   Hide ERPNext Header
+========================================== */
+
+.navbar,
+.navbar.navbar-expand,
+#navbar-breadcrumbs,
+header,
+header.navbar {
+	display: none !important;
+}
+
+/* ==========================================
+   Hide Website Footer
+========================================== */
+
+footer,
+.footer,
+.web-footer,
+.website-footer {
+	display: none !important;
+}
+
+/* ==========================================
+   Remove Top Space
+========================================== */
+
+body {
+	padding-top: 0 !important;
+}
+
+.page_content,
+.page-content,
+.website-content,
+.web-page-content {
+	padding-top: 0 !important;
+	margin-top: 0 !important;
+}
+
+/* ==========================================
+   Full Width Layout
+========================================== */
+
+.container,
+.container-xl,
+.container-lg,
+.container-md {
+	max-width: 100% !important;
+	width: 100% !important;
+	padding-left: 20px !important;
+	padding-right: 20px !important;
+}

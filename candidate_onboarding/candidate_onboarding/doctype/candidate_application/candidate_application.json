@@ -103,7 +103,29 @@
   "submitted_documents",
   "document_status",
   "document_mail",
-  "document_email_template"
+  "document_email_template",
+  "offer_email_tab",
+  "offer_candidate_id",
+  "offer_designation",
+  "column_break_mpau",
+  "offer_candidate_name",
+  "office_location",
+  "office_address",
+  "offer_details_section",
+  "joining_date",
+  "probation_period",
+  "column_break_rbuw",
+  "annual_salary",
+  "section_break_thit",
+  "offer_mail",
+  "section_break_lv3v",
+  "send_button",
+  "offer_email_template",
+  "offer_token",
+  "section_break_iqfg",
+  "offer_status",
+  "column_break_cwzv",
+  "response_date"
  ],
  "fields": [
   {
@@ -451,7 +473,7 @@
    "fieldname": "current_stage",
    "fieldtype": "Select",
    "label": "Current Stage",
-   "options": "Application Received\nAssignment Sent\nAssignment Submitted\nInterview Scheduled\nInterview Completed\nDocuments Requested\nDocuments Submitted\nOffer Letter Sent\nOffer Accepted\nAgreement Sent\nAgreement Signed\nPre Onboarding Started\nPre Onboarding Completed\nFinal Onboarding Started\nEmployee Onboarded",
+   "options": "Application Received\nAssignment Sent\nAssignment Submitted\nInterview Scheduled\nInterview Completed\nDocuments Requested\nDocuments Submitted\nOffer Letter Sent\nOffer Accepted\nOffer Rejected\nAgreement Sent\nAgreement Signed\nPre Onboarding Started\nPre Onboarding Completed\nFinal Onboarding Started\nEmployee Onboarded",
    "read_only": 1
   },
   {
@@ -626,12 +648,124 @@
    "fieldname": "submitted_documents",
    "fieldtype": "Long Text",
    "hidden": 1
+  },
+  {
+   "fieldname": "offer_email_tab",
+   "fieldtype": "Tab Break",
+   "label": "Offer Email"
+  },
+  {
+   "fieldname": "offer_candidate_id",
+   "fieldtype": "Data",
+   "label": "Candidate ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "offer_designation",
+   "fieldtype": "Data",
+   "label": "Designation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_mpau",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "offer_candidate_name",
+   "fieldtype": "Data",
+   "label": "Candidate Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "office_location",
+   "fieldtype": "Link",
+   "label": "Office Location",
+   "options": "Location"
+  },
+  {
+   "fieldname": "offer_details_section",
+   "fieldtype": "Section Break",
+   "label": "Offer Details"
+  },
+  {
+   "fieldname": "joining_date",
+   "fieldtype": "Date",
+   "label": "Joining Date"
+  },
+  {
+   "fieldname": "column_break_rbuw",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "annual_salary",
+   "fieldtype": "Data",
+   "label": "Annual Salary"
+  },
+  {
+   "fieldname": "section_break_thit",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:doc.office_location",
+   "fieldname": "office_address",
+   "fieldtype": "Data",
+   "label": "Office Address"
+  },
+  {
+   "fieldname": "probation_period",
+   "fieldtype": "Int",
+   "label": "Probation Period(Months)"
+  },
+  {
+   "fieldname": "offer_email_template",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Offer Email Template",
+   "options": "Email Template"
+  },
+  {
+   "fieldname": "offer_mail",
+   "fieldtype": "Text Editor"
+  },
+  {
+   "fieldname": "send_button",
+   "fieldtype": "HTML",
+   "label": "Send Button"
+  },
+  {
+   "fieldname": "section_break_lv3v",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "offer_token",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Offer Token"
+  },
+  {
+   "fieldname": "offer_status",
+   "fieldtype": "Select",
+   "label": "Offer Status",
+   "options": "Pending\nAccepted\nRejected"
+  },
+  {
+   "fieldname": "section_break_iqfg",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_cwzv",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "response_date",
+   "fieldtype": "Datetime",
+   "label": "Response Date"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-07-22 17:19:12.128540",
+ "modified": "2026-07-27 16:39:50.918738",
  "modified_by": "Administrator",
  "module": "Candidate Onboarding",
  "name": "Candidate Application",

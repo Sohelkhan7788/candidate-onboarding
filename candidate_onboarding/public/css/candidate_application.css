@@ -389,7 +389,125 @@
     display:flex;
     gap:8px;
 }
+/* ==========================================
+   Interview Panel
+========================================== */
 
+.interview-table {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.interview-table table {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+.interview-table th {
+    background: #fafafa;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 14px 18px;
+    text-align: left;
+    border: 1px solid #e5e7eb;
+    white-space: nowrap;
+}
+
+.interview-table td {
+    background: #fff;
+    color: #4b5563;
+    font-size: 14px;
+    padding: 14px 18px;
+    border: 1px solid #e5e7eb;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.interview-table tbody tr:hover td {
+    background: #f9fafb;
+    transition: .2s;
+}
+
+.empty-row {
+    text-align: center;
+    padding: 30px !important;
+    color: #9ca3af;
+}
+
+/* Action Icons */
+
+.interview-table .fa-pencil{
+    color:#2563eb;
+    font-size:16px;
+}
+
+.interview-table .fa-calendar-times-o{
+    color:#ef4444;
+    font-size:16px;
+}
+
+.interview-table a{
+    text-decoration:none;
+    margin-right:10px;
+}
+
+.interview-table a:hover i{
+    transform:scale(1.1);
+}
+
+.interview-table i{
+    transition:.2s;
+}
+
+/* ==========================================
+   Header
+========================================== */
+
+.interview-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+.interview-header .btn{
+    border-radius:6px;
+    font-weight:500;
+    padding:7px 14px;
+}
+
+/* ==========================================
+   Responsive
+========================================== */
+
+@media(max-width:768px){
+
+    .interview-header{
+        flex-direction:column;
+        align-items:stretch;
+    }
+
+    .interview-header .btn{
+        width:100%;
+    }
+
+    .interview-table{
+        overflow-x:auto;
+    }
+
+    .interview-table table{
+        min-width:850px;
+    }
+
+}
 
 
  /* Collect Document */
@@ -698,4 +816,41 @@
 		width: 100%;
 	}
 
+}
+
+
+.uploaded-file{
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.btn-remove-offer{
+	margin-left: auto;
+}
+
+.offer-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 15px;
+}
+
+.offer-actions .btn {
+    min-width: 170px;
+
+}
+
+		/* Offer Mail */
+
+.offer-mail-actions{
+	display:flex;
+	align-items:center;
+	gap:10px;
+	margin-top:10px;
+}
+
+.offer-mail-actions .btn{
+	min-width:160px;
+	border-radius:6px;
+	font-weight:600;
 }

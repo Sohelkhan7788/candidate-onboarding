@@ -30,6 +30,21 @@ frappe.ui.form.on("Candidate Application", {
 		render_document(frm);
 		render_submitted_documents(frm);
 
+		render_send_button(frm);
+
+		fetch_candidate(frm);
+		const field = frm.get_field("joining_date");
+
+		if (field && field.datepicker) {
+			field.datepicker.update({
+				minDate: frappe.datetime.str_to_obj(frappe.datetime.get_today()),
+			});
+		}
+		// Fetch Candidate
+		// if (frm.doc.candidate) {
+		// 	fetch_candidate(frm);
+		// }
+
 		// ---------------- Assignment Email ----------------
 
 		if (!frm.doc.email_template) {
@@ -49,6 +64,37 @@ frappe.ui.form.on("Candidate Application", {
 		} else if (!frm.doc.document_mail && !frm.doc.document_email_manually_edited) {
 			render_document_email(frm);
 		}
+
+		if (!frm.doc.offer_email_template) {
+			frm.set_value("offer_email_template", "Offer Email").then(() => {
+				render_offer_email_template(frm);
+			});
+		} else if (!frm.doc.offer_mail) {
+			render_offer_email_template(frm);
+		}
+	},
+	offer_email_template(frm) {
+		render_offer_email_template(frm);
+	},
+
+	joining_date(frm) {
+		render_offer_email_template(frm);
+	},
+
+	annual_salary(frm) {
+		render_offer_email_template(frm);
+	},
+
+	probation_period(frm) {
+		render_offer_email_template(frm);
+	},
+
+	office_location(frm) {
+		render_offer_email_template(frm);
+	},
+
+	designation(frm) {
+		render_offer_email_template(frm);
 	},
 
 	// ---------------- Assignment ----------------
@@ -56,22 +102,22 @@ frappe.ui.form.on("Candidate Application", {
 	assignment_link(frm) {
 		toggle_assignment_fields(frm);
 		render_assignment_action(frm);
-		 if (frm.doc.email_manually_edited) {
-				update_assignment_button(frm);
-			} else {
-				render_assignment_email(frm);
-			}
+		if (frm.doc.email_manually_edited) {
+			update_assignment_button(frm);
+		} else {
+			render_assignment_email(frm);
+		}
 	},
 
 	assignment_attachment(frm) {
 		toggle_assignment_fields(frm);
 		render_assignment_action(frm);
 		render_assignment(frm);
-		 if (frm.doc.email_manually_edited) {
-				update_assignment_button(frm);
-			} else {
-				render_assignment_email(frm);
-			}
+		if (frm.doc.email_manually_edited) {
+			update_assignment_button(frm);
+		} else {
+			render_assignment_email(frm);
+		}
 	},
 
 	email_template(frm) {
@@ -203,12 +249,6 @@ function render_journey(frm) {
 	html += `</div>`;
 
 	frm.fields_dict.journey_html.$wrapper.html(html);
-
-	console.log("Current Stage:", frm.doc.current_stage);
-	console.log("Current:", current);
-	console.log("Current Card:", currentCard);
-	console.log("Current Color:", currentColor);
-	console.log("Current Index:", currentIndex);
 }
 function render_assignment(frm) {
 	const uploaded = frm.doc.assignment_attachment; // Ye database se value leta hai
@@ -276,7 +316,6 @@ function render_assignment(frm) {
 					} else {
 						render_assignment_email(frm);
 					}
-
 
 					frappe.show_alert({
 						message: "Assignment removed successfully",
@@ -680,8 +719,8 @@ function call_send_assignment(frm) {
 function send_assignment(frm) {
 	frappe.confirm(
 		["Sent", "Completed"].includes(frm.doc.assignment_status)
-    ? "Do you want to resend the assignment email?"
-    : "Do you want to send the assignment email?",
+			? "Do you want to resend the assignment email?"
+			: "Do you want to send the assignment email?",
 
 		function () {
 			if (frm.is_dirty()) {
@@ -698,7 +737,6 @@ function send_assignment(frm) {
 }
 
 function render_assignment_action(frm) {
-	
 	if (!frm.doc.assignment_link && !frm.doc.assignment_attachment) {
 		frm.fields_dict.assignment_action.$wrapper.empty();
 		return;
@@ -938,7 +976,6 @@ function render_document(frm) {
 			});
 
 			// Button text decide karo
-			console.log("document_status =", frm.doc.document_status);
 			const button_text =
 				!frm.doc.document_status || frm.doc.document_status == "Not Sent"
 					? "Send Required Documents"
@@ -1041,12 +1078,11 @@ function render_document(frm) {
 			$(".mandatory-checkbox").on("change", function () {
 				update_selected_documents(frm);
 			});
-			toggle_resend_button(frm)
+			toggle_resend_button(frm);
 		});
 }
 
 function toggle_resend_button(frm) {
-	
 	// First Time Send
 	if (!frm.doc.document_status || frm.doc.document_status === "Not Sent") {
 		$(".btn-send-documents").prop("disabled", false);
@@ -1058,7 +1094,7 @@ function toggle_resend_button(frm) {
 	// Uploaded Documents ka Set
 
 	const submitted_set = new Set(
-		submitted_documents.filter(d => d.file_url).map(d => d.document.trim().toLowerCase())
+		submitted_documents.filter((d) => d.file_url).map((d) => d.document.trim().toLowerCase()),
 	);
 	let has_new_document = false;
 
@@ -1069,10 +1105,8 @@ function toggle_resend_button(frm) {
 			has_new_document = true;
 			return false; // break loop
 		}
-
-	})
+	});
 	$(".btn-send-documents").prop("disabled", !has_new_document);
-	
 }
 
 function send_required_documents(frm) {
@@ -1134,13 +1168,18 @@ function call_send_required_documents(frm) {
 					indicator: "green",
 				});
 
-				frm.reload_doc();
+				frm.reload_doc().then(() => {
+					if (frm.doc.document_email_manually_edited) {
+						update_document_button(frm);
+					} else {
+						render_assignment_email(frm);
+					}
+				});
 			}
 		},
 	});
 }
 function render_submitted_documents(frm) {
-
 	let wrapper = frm.fields_dict.submitted_documents_html.$wrapper;
 
 	wrapper.empty();
@@ -1252,3 +1291,159 @@ $(document)
 			},
 		);
 	});
+
+function update_document_button(frm) {
+	let document_submit_url = "";
+
+	if (frm.doc.document_token) {
+		document_submit_url =
+			window.location.origin + "/submit-documents/new?token=" + frm.doc.document_token;
+	}
+
+	frappe.call({
+		method: "candidate_onboarding.candidate_onboarding.doctype.candidate_application.candidate_application.get_document_button",
+
+		args: {
+			document_submit_url: document_submit_url,
+		},
+
+		callback: function (r) {
+			if (!r.message) return;
+
+			let html = frm.doc.document_mail || "";
+
+			html = html.replace(
+				/<!-- DOCUMENT_BUTTON_START -->[\s\S]*?<!-- DOCUMENT_BUTTON_END -->/,
+				r.message,
+			);
+
+			frm.set_value("document_mail", html);
+		},
+	});
+}
+
+// ----------------- Offer Email -------------------- //
+
+function fetch_candidate(frm) {
+	console.log("Called");
+	frappe.call({
+		method: "candidate_onboarding.candidate_onboarding.doctype.candidate_application.candidate_application.get_required_documents",
+		args: {
+			candidate_id: frm.doc.candidate_id,
+		},
+		callback: function (r) {
+			if (!r.message || !r.message.valid) {
+				frappe.msgprint("Invalid Link");
+				return;
+			}
+			frm.set_value("offer_candidate_id", r.message.candidate_id);
+			frm.set_value("offer_candidate_name", r.message.candidate_name);
+			frm.set_value("offer_designation", r.message.designation);
+		},
+	});
+}
+
+function render_offer_email_template(frm) {
+	if (!frm.doc.offer_email_template) {
+		frm.set_value("offer_mail", "");
+		return;
+	}
+
+	frappe.call({
+		method: "candidate_onboarding.candidate_onboarding.doctype.candidate_application.candidate_application.get_offer_letter_email_template",
+
+		args: {
+			template: frm.doc.offer_email_template,
+			data: {
+				name: frm.doc.name,
+				first_name_as_per_aadhar: frm.doc.first_name_as_per_aadhar,
+				last_name_as_per_aadhar: frm.doc.last_name_as_per_aadhar,
+				designation: frm.doc.designation,
+				joining_date: frm.doc.joining_date,
+				annual_salary: frm.doc.annual_salary,
+				probation_period: frm.doc.probation_period,
+				office_location: frm.doc.office_location,
+			},
+		},
+
+		freeze: false,
+
+		callback(r) {
+			if (!r.message?.success) return;
+
+			frm.set_value("offer_mail", r.message.message);
+		},
+	});
+}
+function render_send_button(frm) {
+	const wrapper = frm.fields_dict.send_button.$wrapper;
+
+	wrapper.html(`
+		<div class="offer-mail_actions">
+
+			<button
+				type="button"
+				class="btn btn-dark btn-save-send-offer">
+				Save & Send Offer Mail
+			</button>
+
+			<button
+				type="button"
+				class="btn btn-secondary btn-resend-offer"
+				${frm.doc.offer_mail_status === "Sent" ? "" : "disabled"}>
+				Resend Offer Mail
+			</button>
+
+		</div>
+	`);
+
+	wrapper.off();
+
+	wrapper.on("click", ".btn-save-send-offer", function () {
+		frm.save().then(() => {
+			send_offer_mail(frm);
+		});
+	});
+
+	wrapper.on("click", ".btn-resend-offer", function () {
+		resend_offer_mail(frm);
+	});
+}
+function send_offer_mail(frm) {
+	if (!frm.doc.offer_email_template) {
+		frappe.msgprint("Please select Offer Email Template.");
+		return;
+	}
+
+	if (!frm.doc.offer_mail) {
+		frappe.msgprint("Offer Mail is empty.");
+		return;
+	}
+
+	frappe.call({
+		method: "candidate_onboarding.candidate_onboarding.doctype.candidate_application.candidate_application.send_offer_mail",
+
+		args: {
+			docname: frm.doc.name,
+		},
+
+		freeze: true,
+		freeze_message: __("Sending Offer Mail..."),
+
+		callback(r) {
+			if (r.exc) return;
+
+			frappe.show_alert({
+				message: r.message.message,
+				indicator: "green",
+			});
+
+			frm.reload_doc();
+		},
+
+		error(err) {
+			console.error(err);
+			frappe.msgprint(__("Failed to send Offer Mail."));
+		},
+	});
+}

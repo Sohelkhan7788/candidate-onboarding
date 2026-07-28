@@ -1,0 +1,149 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-07-24 16:18:07.869169",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_jft5",
+  "offer_token",
+  "section_break_qovh",
+  "candidate_application",
+  "designation",
+  "location",
+  "column_break_wbma",
+  "candidate_name",
+  "function",
+  "education",
+  "offer_details_section",
+  "joining_date",
+  "probation_period",
+  "column_break_umdt",
+  "annual_salary",
+  "offer_status_section",
+  "offer_status",
+  "column_break_hvob",
+  "response_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_jft5",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "offer_token",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Offer Token"
+  },
+  {
+   "fieldname": "candidate_application",
+   "fieldtype": "Data",
+   "label": "Candidate ID"
+  },
+  {
+   "fieldname": "section_break_qovh",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "designation",
+   "fieldtype": "Data",
+   "label": "Designation"
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Data",
+   "label": "Location"
+  },
+  {
+   "fieldname": "column_break_wbma",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "candidate_name",
+   "fieldtype": "Data",
+   "label": "Candidate Name"
+  },
+  {
+   "fieldname": "function",
+   "fieldtype": "Data",
+   "label": "Function"
+  },
+  {
+   "fieldname": "education",
+   "fieldtype": "Data",
+   "label": "Education"
+  },
+  {
+   "fieldname": "offer_details_section",
+   "fieldtype": "Section Break",
+   "label": "Offer Details"
+  },
+  {
+   "fieldname": "joining_date",
+   "fieldtype": "Data",
+   "label": "Joining Date"
+  },
+  {
+   "fieldname": "column_break_umdt",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "probation_period",
+   "fieldtype": "Data",
+   "label": "Probation Period (Months)"
+  },
+  {
+   "fieldname": "annual_salary",
+   "fieldtype": "Data",
+   "label": "Annual Salary (INR)"
+  },
+  {
+   "fieldname": "offer_status_section",
+   "fieldtype": "Section Break",
+   "label": "Offer Status"
+  },
+  {
+   "fieldname": "offer_status",
+   "fieldtype": "Select",
+   "label": "Offer Status",
+   "options": "Pending\nAccepted\nRejected"
+  },
+  {
+   "fieldname": "column_break_hvob",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "response_date",
+   "fieldtype": "Date",
+   "label": "Response Date"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-07-27 12:17:43.397412",
+ "modified_by": "Administrator",
+ "module": "Candidate Onboarding",
+ "name": "Offer Response",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

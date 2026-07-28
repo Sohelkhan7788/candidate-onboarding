@@ -2,8 +2,8 @@ import frappe
 import json
 import secrets
 from frappe import _
+from frappe.utils import now_datetime
 from frappe.model.document import Document
-from frappe.utils.file_manager import save_file
 
 
 class CandidateApplication(Document):
@@ -504,56 +504,88 @@ def send_required_documents(docname):
     return "Required Documents Email Sent Successfully"
 
 @frappe.whitelist(allow_guest=True)
-def get_required_documents(token):
+def get_required_documents(token=None, candidate_id=None):
 
-    # ---------------- Find Submission ----------------
+    # ---------------- Token Flow (Existing - Unchanged) ----------------
 
-    submission = frappe.db.get_value(
-        "Document Submission",
-        {
-            "document_token": token
-        },
-        [
-            "candidate_application",
-            "document_json",
-            "status"
-        ],
-        as_dict=True
-    )
+    if token:
 
-    if not submission:
+        submission = frappe.db.get_value(
+            "Document Submission",
+            {
+                "document_token": token
+            },
+            [
+                "candidate_application",
+                "document_json",
+                "status"
+            ],
+            as_dict=True
+        )
+
+        if not submission:
+            return {
+                "valid": False
+            }
+
+        candidate = frappe.get_doc(
+            "Candidate Application",
+            submission.candidate_application
+        )
+
         return {
-            "valid": False
+            "valid": True,
+            "already_submitted": submission.status == "Completed",
+
+            "candidate_application": submission.candidate_application,
+            "document_json": submission.document_json,
+            "status": submission.status,
+
+            "candidate_id": candidate.candidate_id,
+            "candidate_name": " ".join(filter(None, [
+                candidate.first_name_as_per_aadhar,
+                candidate.middle_name_as_per_aadhar,
+                candidate.last_name_as_per_aadhar
+            ])),
+            "designation": candidate.designation,
+            "function": candidate.function,
+            "location": candidate.location,
+            "education": candidate.education
         }
 
-    # ---------------- Candidate Details ----------------
+    # ---------------- Candidate Flow (New) ----------------
 
-    candidate = frappe.get_doc(
-        "Candidate Application",
-        submission.candidate_application
-    )
+    if candidate_id:
 
-    # ---------------- Return ----------------
+        candidate_name = frappe.db.get_value(
+            "Candidate Application",
+            {"candidate_id": candidate_id},
+            "name"
+        )
+
+        if not candidate_name:
+            return {"valid": False}
+
+        candidate = frappe.get_doc(
+            "Candidate Application",
+            candidate_name
+        )
+
+        return {
+            "valid": True,
+            "candidate_id": candidate.candidate_id,
+            "candidate_name": " ".join(filter(None, [
+                candidate.first_name_as_per_aadhar,
+                candidate.middle_name_as_per_aadhar,
+                candidate.last_name_as_per_aadhar
+            ])),
+            "designation": candidate.designation
+        }
+
+    # ---------------- Invalid ----------------
 
     return {
-        "valid": True,
-        "already_submitted": submission.status == "Completed",
-
-        "candidate_application": submission.candidate_application,
-        "document_json": submission.document_json,
-        "status": submission.status,
-
-        # Candidate Details
-        "candidate_id": candidate.candidate_id,
-        "candidate_name": " ".join(filter(None, [
-            candidate.first_name_as_per_aadhar,
-            candidate.middle_name_as_per_aadhar,
-            candidate.last_name_as_per_aadhar
-        ])),
-        "designation": candidate.designation,
-        "function": candidate.function,
-        "location": candidate.location,
-        "education": candidate.education
+        "valid": False
     }
 @frappe.whitelist(allow_guest=True)
 def save_uploaded_document(token, document_name, file_url):
@@ -878,3 +910,370 @@ def remove_submitted_document(candidate, document_name):
     submission.save(ignore_permissions=True)
 
     return True
+
+@frappe.whitelist()
+def get_document_button(document_submit_url=None):
+
+    return frappe.render_template("""
+<!-- DOCUMENT_BUTTON_START -->
+
+{% if document_submit_url and document_submit_url != "#" %}
+
+<table cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td bgcolor="#0d6efd" style="border-radius:6px;">
+<a href="{{ document_submit_url }}"
+target="_blank"
+style="
+display:inline-block;
+padding:14px 28px;
+font-family:Arial;
+font-size:15px;
+font-weight:bold;
+color:#ffffff;
+text-decoration:none;
+border-radius:6px;
+">
+Open Required Documents
+</a>
+</td>
+</tr>
+</table>
+
+{% else %}
+
+<table cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td bgcolor="#6c757d" style="border-radius:6px;">
+<span
+style="
+display:inline-block;
+padding:14px 28px;
+font-family:Arial;
+font-size:15px;
+font-weight:bold;
+color:#ffffff;
+">
+Required Documents Not Available
+</span>
+</td>
+</tr>
+</table>
+
+{% endif %}
+
+<!-- DOCUMENT_BUTTON_END -->
+""", {
+    "document_submit_url": document_submit_url
+})
+
+
+
+# ----------------------- Offer Mail --------------------------- #
+@frappe.whitelist()
+def get_offer_letter_email_template(template, data):
+
+    if isinstance(data, str):
+        data = frappe.parse_json(data)
+
+    if not data.get("name"):
+        frappe.throw("Candidate Application not found.")
+
+    # Database document (token, office lookup, etc.)
+    candidate = frappe.get_doc(
+        "Candidate Application",
+        data.get("name")
+    )
+
+    settings = frappe.get_single(
+        "Career Page Settings"
+    )
+
+    office = None
+
+    office_location = (
+        data.get("office_location")
+        or candidate.office_location
+    )
+
+    if office_location:
+        office = frappe.get_doc(
+            "Office Location",
+            office_location
+        )
+
+    offer_response_url = get_or_create_offer_response(candidate)
+
+    candidate.reload()
+    offer_response_url = get_offer_response_url(candidate)
+
+    email_template = frappe.get_doc(
+        "Email Template",
+        template
+    )
+
+    # Use latest form values instead of DB values
+    preview_doc = frappe._dict(candidate.as_dict())
+    preview_doc.update(data)
+
+    context = {
+        "doc": preview_doc,
+        "settings": settings,
+        "office": office,
+        "offer_response_url": offer_response_url,
+    }
+
+    return {
+        "success": True,
+        "subject": frappe.render_template(
+            email_template.subject,
+            context
+        ),
+        "message": frappe.render_template(
+            email_template.response_html,
+            context
+        )
+    }
+
+def generate_offer_token():
+    return secrets.token_urlsafe(32)
+
+@frappe.whitelist(allow_guest=True)
+def validate_offer_token(token):
+
+    if not token:
+        return {
+            "valid": False,
+            "message": "Offer token is required."
+        }
+
+    offer_response = frappe.db.get_value(
+        "Offer Response",
+        {
+            "offer_token": token
+        },
+        [
+            "name",
+            "candidate_application",
+            "offer_status",
+            "response_date"
+        ],
+        as_dict=True
+    )
+
+    if not offer_response:
+        return {
+            "valid": False,
+            "message": "Invalid Offer Link."
+        }
+
+    candidate = frappe.get_doc(
+        "Candidate Application",
+        offer_response.candidate_application
+    )
+
+    return {
+        "valid": True,
+        "offer_response": offer_response.name,
+        "candidate_application": candidate.name,
+        "candidate_id": candidate.candidate_id,
+        "candidate_name": f"{candidate.first_name_as_per_aadhar} {candidate.last_name_as_per_aadhar or ''}".strip(),
+        "designation": candidate.designation,
+        "function": candidate.function,
+        "education": candidate.education,
+        "location": candidate.location,
+
+
+        # New Fields
+        "joining_date": candidate.joining_date,
+        "annual_salary": candidate.annual_salary,
+        "probation_period": candidate.probation_period,
+
+        # Offer Response
+        "offer_status": offer_response.offer_status,
+        "response_date": offer_response.response_date,
+    }
+def get_or_create_offer_response(candidate):
+
+    offer_name = frappe.db.get_value(
+        "Offer Response",
+        {
+            "candidate_application": candidate.name
+        }
+    )
+
+    if offer_name:
+        return frappe.get_doc("Offer Response", offer_name)
+
+    token = generate_offer_token()
+
+    candidate.db_set(
+        "offer_token",
+        token,
+        update_modified=False
+    )
+
+    offer = frappe.new_doc("Offer Response")
+    offer.candidate_application = candidate.name
+    offer.offer_token = token
+    offer.insert(ignore_permissions=True)
+
+    candidate.reload()
+
+    return offer
+def get_offer_response_url(candidate):
+
+    if not candidate.offer_token:
+        get_or_create_offer_response(candidate)
+        candidate.reload()
+
+    return (
+        f"{frappe.utils.get_url()}/offer-response/new"
+        f"?token={candidate.offer_token}"
+    )
+@frappe.whitelist()
+def send_offer_mail(docname):
+
+    candidate = frappe.get_doc(
+        "Candidate Application",
+        docname
+    )
+
+    if not candidate.email:
+        frappe.throw("Candidate Email is required.")
+
+    if not candidate.offer_email_template:
+        frappe.throw("Please select Offer Email Template.")
+
+    if not candidate.offer_mail:
+        frappe.throw("Offer Mail is empty.")
+
+    settings = frappe.get_single(
+        "Career Page Settings"
+    )
+
+    office = None
+
+    if candidate.office_location:
+        office = frappe.get_doc(
+            "Office Location",
+            candidate.office_location
+        )
+
+    # Create Offer Response if it doesn't exist
+    offer_response = get_or_create_offer_response(candidate)
+
+    # Generate Offer URL
+    offer_response_url = get_offer_response_url(candidate)
+
+    email_template = frappe.get_doc(
+        "Email Template",
+        candidate.offer_email_template
+    )
+
+    context = {
+        "doc": candidate,
+        "settings": settings,
+        "office": office,
+        "offer_response_url": offer_response_url,
+    }
+
+    subject = frappe.render_template(
+        email_template.subject,
+        context
+    )
+
+    message = frappe.render_template(
+        candidate.offer_mail,
+        context
+    )
+
+    frappe.sendmail(
+        recipients=[candidate.email],
+        subject=subject,
+        message=message,
+        now=True
+    )
+
+    candidate.db_set(
+        "current_stage",
+        "Offer Letter Sent",
+        update_modified=False
+    )
+
+    if "offer_mail_status" in candidate.meta.get_valid_columns():
+        candidate.db_set(
+            "offer_mail_status",
+            "Sent",
+            update_modified=False
+        )
+
+    frappe.db.commit()
+    frappe.errprint({
+    "Candidate Token": candidate.offer_token,
+    "Offer Token": offer_response.offer_token,
+    "URL": offer_response_url
+})
+
+    return {
+        "success": True,
+        "message": "Offer Mail sent successfully."
+    }
+
+@frappe.whitelist(allow_guest=True)
+def submit_offer_response(offer_token, candidate_application, response):
+
+    if response not in ["Accepted", "Rejected"]:
+        return {
+            "success": False,
+            "message": "Invalid Response."
+        }
+
+    offer = frappe.db.get_value(
+        "Offer Response",
+        {
+            "offer_token": offer_token,
+            "candidate_application": candidate_application
+        },
+        ["name", "offer_status"],
+        as_dict=True
+    )
+
+    if not offer:
+        return {
+            "success": False,
+            "message": "Invalid Offer Link."
+        }
+
+    if offer.offer_status != "Pending":
+        return {
+            "success": False,
+            "message": f"You have already {offer.offer_status.lower()} this offer."
+        }
+
+    offer_doc = frappe.get_doc("Offer Response", offer.name)
+
+    offer_doc.offer_status = response
+    offer_doc.response_date = now_datetime()
+    offer_doc.save(ignore_permissions=True)
+
+    candidate = frappe.get_doc(
+        "Candidate Application",
+        candidate_application
+    )
+
+    candidate.offer_status = response
+    # candidate.response_date = now_datetime()
+
+    if response == "Accepted":
+        candidate.current_stage = "Offer Accepted"
+    else: 
+        candidate.current_stage = "Offer Rejected"
+    candidate.save(ignore_permissions=True)
+
+    frappe.db.commit()
+
+    return {
+        "success": True,
+        # "message": f"Offer {response} Successfully."
+    }

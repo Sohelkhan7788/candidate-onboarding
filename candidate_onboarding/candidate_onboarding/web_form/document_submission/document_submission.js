@@ -140,6 +140,20 @@ documents.forEach(function (doc) {
 
 						<div class="document-actions">
 
+						   ${
+								!doc.submitted && doc.file_url
+									? `
+                <a
+                    href="${doc.file_url}"
+                    target="_blank"
+                    class="uploaded-file-link"
+                >
+                    📄 ${doc.file_url.split("/").pop()}
+                </a>
+            `
+									: ""
+							}
+
 							${
 								!doc.submitted
 									? `
@@ -381,11 +395,11 @@ const interval = setInterval(() => {
 						return;
 					}
 					frappe.web_form.set_value("status", "Completed");
-					frappe.msgprint({
-						title: "Success",
-						message: "Documents submitted successfully.",
-						indicator: "green",
-					});
+					// frappe.msgprint({
+					// 	title: "Success",
+					// 	message: "Documents submitted successfully.",
+					// 	indicator: "green",
+					// });
 		
 					window.location.reload();
 				},

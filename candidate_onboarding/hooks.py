@@ -12,3 +12,18 @@ webform_include_js = {
 web_include_css = "/assets/candidate_onboarding/css/job_application.css"
 
 app_include_css = "/assets/candidate_onboarding/css/candidate_application.css"
+
+fixtures = [
+    {
+        "dt": "Custom Field",
+        "filters": [
+            ["dt", "=", "Location"]
+        ]
+    },
+    {
+        "dt": "Property Setter",
+        "filters": [
+            ["doc_type", "=", "Location"]
+        ]
+    }
+]
