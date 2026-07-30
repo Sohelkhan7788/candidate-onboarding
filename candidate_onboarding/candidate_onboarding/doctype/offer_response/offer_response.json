@@ -1,7 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
- "creation": "2026-07-24 16:18:07.869169",
+ "creation": "2026-07-29 10:34:59.904983",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -23,7 +23,7 @@
   "offer_status_section",
   "offer_status",
   "column_break_hvob",
-  "response_date"
+  "response_datetime"
  ],
  "fields": [
   {
@@ -114,15 +114,15 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "response_date",
-   "fieldtype": "Date",
-   "label": "Response Date"
+   "fieldname": "response_datetime",
+   "fieldtype": "Datetime",
+   "label": "Response DateTime"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-07-27 12:17:43.397412",
+ "modified": "2026-07-29 10:51:02.104999",
  "modified_by": "Administrator",
  "module": "Candidate Onboarding",
  "name": "Offer Response",

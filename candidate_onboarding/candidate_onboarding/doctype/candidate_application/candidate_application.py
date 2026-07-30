@@ -273,39 +273,6 @@ def check_assignment_status(token):
         "assignment_link": candidate.assignment_link
     }
 
-def merge_document_json(old_json, new_json):
-
-    old_documents = json.loads(old_json or "[]")
-    new_documents = json.loads(new_json or "[]")
-
-    old_map = {
-        doc["document"].strip().lower(): doc
-        for doc in old_documents
-    }
-
-    merged_documents = []
-
-    for new_doc in new_documents:
-
-        key = new_doc["document"].strip().lower()
-
-        new_doc.setdefault("mandatory", 0)
-        new_doc.setdefault("file_url", "")
-        new_doc.setdefault("submitted", 0)
-
-        if key in old_map:
-
-            old_doc = old_map[key]
-
-            # Preserve uploaded file
-            new_doc["file_url"] = old_doc.get("file_url", "")
-
-            # Preserve submitted status
-            new_doc["submitted"] = old_doc.get("submitted", 0)
-
-        merged_documents.append(new_doc)
-
-    return merged_documents
 @frappe.whitelist()
 def get_assignment_button(assignment_submit_url=None, 
                           ):
@@ -364,6 +331,43 @@ Assignment Not Available
 """, {
         "assignment_submit_url": assignment_submit_url
     })
+
+
+# ---------------------------- Collect Document V1 ------------------------ #
+
+def merge_document_json(old_json, new_json):
+
+    old_documents = json.loads(old_json or "[]")
+    new_documents = json.loads(new_json or "[]")
+
+    old_map = {
+        doc["document"].strip().lower(): doc
+        for doc in old_documents
+    }
+
+    merged_documents = []
+
+    for new_doc in new_documents:
+
+        key = new_doc["document"].strip().lower()
+
+        new_doc.setdefault("mandatory", 0)
+        new_doc.setdefault("file_url", "")
+        new_doc.setdefault("submitted", 0)
+
+        if key in old_map:
+
+            old_doc = old_map[key]
+
+            # Preserve uploaded file
+            new_doc["file_url"] = old_doc.get("file_url", "")
+
+            # Preserve submitted status
+            new_doc["submitted"] = old_doc.get("submitted", 0)
+
+        merged_documents.append(new_doc)
+
+    return merged_documents
 @frappe.whitelist()
 def send_required_documents(docname):
     doc = frappe.get_doc("Candidate Application", docname)
@@ -989,23 +993,18 @@ def get_offer_letter_email_template(template, data):
         "Career Page Settings"
     )
 
-    office = None
-
-    office_location = (
-        data.get("office_location")
-        or candidate.office_location
+    offer = frappe.db.get_value(
+        "Offer Response",
+        {
+            "candidate_application":candidate.name
+        },
+        ["offer_token"],
+        as_dict=True
     )
-
-    if office_location:
-        office = frappe.get_doc(
-            "Office Location",
-            office_location
-        )
-
-    offer_response_url = get_or_create_offer_response(candidate)
-
-    candidate.reload()
-    offer_response_url = get_offer_response_url(candidate)
+    offer_response_url = get_offer_response_url(
+        offer.offer_token if offer else None
+    )
+    
 
     email_template = frappe.get_doc(
         "Email Template",
@@ -1016,10 +1015,18 @@ def get_offer_letter_email_template(template, data):
     preview_doc = frappe._dict(candidate.as_dict())
     preview_doc.update(data)
 
+    # Ensure Latest Office Address is available in preview
+
+    if preview_doc.get("office_location"):
+        preview_doc.office_address = frappe.db.get_value(
+            "Location",
+            preview_doc.office_location,
+            "address"
+        )
+
     context = {
         "doc": preview_doc,
         "settings": settings,
-        "office": office,
         "offer_response_url": offer_response_url,
     }
 
@@ -1056,7 +1063,7 @@ def validate_offer_token(token):
             "name",
             "candidate_application",
             "offer_status",
-            "response_date"
+            "response_datetime"
         ],
         as_dict=True
     )
@@ -1091,7 +1098,7 @@ def validate_offer_token(token):
 
         # Offer Response
         "offer_status": offer_response.offer_status,
-        "response_date": offer_response.response_date,
+        "response_datetime": offer_response.response_datetime,
     }
 def get_or_create_offer_response(candidate):
 
@@ -1107,32 +1114,31 @@ def get_or_create_offer_response(candidate):
 
     token = generate_offer_token()
 
-    candidate.db_set(
-        "offer_token",
-        token,
-        update_modified=False
-    )
-
     offer = frappe.new_doc("Offer Response")
     offer.candidate_application = candidate.name
     offer.offer_token = token
+    offer.offer_status = "Pending"
+
+    offer.designation = candidate.designation
+    offer.joining_date = candidate.joining_date
+    offer.annual_salary = candidate.annual_salary
+    offer.probation_period = candidate.probation_period
+    offer.location = candidate.office_location
+
     offer.insert(ignore_permissions=True)
 
-    candidate.reload()
-
     return offer
-def get_offer_response_url(candidate):
+def get_offer_response_url(token):
 
-    if not candidate.offer_token:
-        get_or_create_offer_response(candidate)
-        candidate.reload()
+    if not token:
+        return "#"
 
     return (
         f"{frappe.utils.get_url()}/offer-response/new"
-        f"?token={candidate.offer_token}"
+        f"?token={token}"
     )
-@frappe.whitelist()
-def send_offer_mail(docname):
+
+def _send_offer_mail(docname, template_field, is_resend=False):
 
     candidate = frappe.get_doc(
         "Candidate Application",
@@ -1142,11 +1148,11 @@ def send_offer_mail(docname):
     if not candidate.email:
         frappe.throw("Candidate Email is required.")
 
-    if not candidate.offer_email_template:
-        frappe.throw("Please select Offer Email Template.")
+    template = candidate.get(template_field)
 
-    if not candidate.offer_mail:
-        frappe.throw("Offer Mail is empty.")
+    if not template:
+        frappe.throw("Please select Email Template.")
+
 
     settings = frappe.get_single(
         "Career Page Settings"
@@ -1156,19 +1162,49 @@ def send_offer_mail(docname):
 
     if candidate.office_location:
         office = frappe.get_doc(
-            "Office Location",
+            "Location",
             candidate.office_location
         )
 
     # Create Offer Response if it doesn't exist
     offer_response = get_or_create_offer_response(candidate)
 
-    # Generate Offer URL
-    offer_response_url = get_offer_response_url(candidate)
+    
 
+    # --------- Resend Logic --------- #
+
+    if is_resend:
+
+        if offer_response.offer_status != "Rejected":
+            frappe.throw("Offer can only be resent after candidate has rejected the previous offer.")
+
+        # Update Snapshot with latest offer details
+
+        offer_response.designation = candidate.designation
+        offer_response.joining_date = candidate.joining_date
+        offer_response.annual_salary = candidate.annual_salary
+        offer_response.probation_period = candidate.probation_period
+        offer_response.location = candidate.office_location
+
+        offer_response.offer_status = "Pending"
+        offer_response.response_datetime = None
+        offer_response.save(ignore_permissions=True)
+
+
+        candidate.offer_status = "Pending"
+        candidate.response_datetime = None
+        candidate.current_stage = "Offer Letter Sent"
+        candidate.save(ignore_permissions=True)
+
+    # Generate Offer URL
+    offer_response_url = get_offer_response_url(
+        offer_response.offer_token
+    )
+
+        
     email_template = frappe.get_doc(
         "Email Template",
-        candidate.offer_email_template
+        template
     )
 
     context = {
@@ -1184,7 +1220,7 @@ def send_offer_mail(docname):
     )
 
     message = frappe.render_template(
-        candidate.offer_mail,
+        email_template.response_html,
         context
     )
 
@@ -1200,25 +1236,33 @@ def send_offer_mail(docname):
         "Offer Letter Sent",
         update_modified=False
     )
+    candidate.db_set(
+    "last_offer_template",
+    "revised_offer_email_template" if is_resend else "offer_email_template",
+    update_modified=False
+)
 
-    if "offer_mail_status" in candidate.meta.get_valid_columns():
-        candidate.db_set(
-            "offer_mail_status",
-            "Sent",
-            update_modified=False
-        )
 
-    frappe.db.commit()
-    frappe.errprint({
-    "Candidate Token": candidate.offer_token,
-    "Offer Token": offer_response.offer_token,
-    "URL": offer_response_url
-})
 
     return {
         "success": True,
         "message": "Offer Mail sent successfully."
     }
+@frappe.whitelist()
+def send_offer_mail(docname):
+    return _send_offer_mail(
+        docname=docname,
+        template_field="offer_email_template",
+        is_resend=False
+    )
+@frappe.whitelist()
+def resend_offer_mail(docname):
+    return _send_offer_mail(
+        docname=docname,
+        template_field="revised_offer_email_template",
+        is_resend=True
+    )
+
 
 @frappe.whitelist(allow_guest=True)
 def submit_offer_response(offer_token, candidate_application, response):
@@ -1254,7 +1298,7 @@ def submit_offer_response(offer_token, candidate_application, response):
     offer_doc = frappe.get_doc("Offer Response", offer.name)
 
     offer_doc.offer_status = response
-    offer_doc.response_date = now_datetime()
+    offer_doc.response_datetime = now_datetime()
     offer_doc.save(ignore_permissions=True)
 
     candidate = frappe.get_doc(
@@ -1263,7 +1307,7 @@ def submit_offer_response(offer_token, candidate_application, response):
     )
 
     candidate.offer_status = response
-    # candidate.response_date = now_datetime()
+    candidate.response_datetime = now_datetime()
 
     if response == "Accepted":
         candidate.current_stage = "Offer Accepted"
@@ -1271,9 +1315,114 @@ def submit_offer_response(offer_token, candidate_application, response):
         candidate.current_stage = "Offer Rejected"
     candidate.save(ignore_permissions=True)
 
-    frappe.db.commit()
 
     return {
         "success": True,
         # "message": f"Offer {response} Successfully."
     }
+
+@frappe.whitelist()
+def get_offer_button_state(candidate):
+
+    offer = frappe.db.get_value(
+        "Offer Response",
+        {
+            "candidate_application": candidate
+        },
+        ["offer_status"],
+        as_dict=True,
+    )
+
+    candidate_doc = frappe.db.get_value(
+        "Candidate Application",
+        candidate,
+        ["last_offer_template"],
+        as_dict=True,
+    )
+
+    last_template = (
+        candidate_doc.last_offer_template
+        if candidate_doc else None
+    )
+
+    # No Offer Yet
+    if not offer:
+        return {
+            "send": True,
+            "resend": False
+        }
+
+    # Candidate Accepted
+    if offer.offer_status == "Accepted":
+        return {
+            "send": False,
+            "resend": False
+        }
+
+    # Candidate Rejected
+    if offer.offer_status == "Rejected":
+        return {
+            "send": False,
+            "resend": True
+        }
+
+    # Pending after Initial Offer
+    if (
+        offer.offer_status == "Pending"
+        and last_template == "offer_email_template"
+    ):
+        return {
+            "send": False,
+            "resend": False
+        }
+
+    # Pending after Revised Offer
+    if (
+        offer.offer_status == "Pending"
+        and last_template == "revised_offer_email_template"
+    ):
+        return {
+            "send": False,
+            "resend": True
+        }
+
+    return {
+        "send": True,
+        "resend": False
+    }
+
+def is_offer_revised(candidate, offer):
+    return any([
+        str(candidate.designation or "").strip() != str(offer.designation or "").strip(),
+
+        str(candidate.joining_date or "").strip() != str(offer.joining_date or "").strip(),
+
+        str(candidate.annual_salary or "").strip() != str(offer.annual_salary or "").strip(),
+
+        str(candidate.probation_period or "").strip() != str(offer.probation_period or "").strip(),
+
+        str(candidate.office_location or "").strip() != str(offer.location or "").strip(),
+    ])
+
+@frappe.whitelist()
+def get_offer_snapshot(candidate):
+    offer = frappe.db.get_value(
+        "Offer Response",
+        {"candidate_application": candidate},
+        "name"
+    )
+
+    if not offer:
+        return {}
+
+    offer = frappe.get_doc("Offer Response", offer)
+
+    return {
+        "designation": offer.designation,
+        "joining_date": str(offer.joining_date or ""),
+        "annual_salary": str(offer.annual_salary or ""),
+        "probation_period": str(offer.probation_period or ""),
+        "location": offer.location,
+    }
+
+

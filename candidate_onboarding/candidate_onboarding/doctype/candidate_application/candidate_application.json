@@ -2,7 +2,7 @@
  "actions": [],
  "allow_rename": 1,
  "autoname": "CAN-.YYYY.-.#####",
- "creation": "2026-07-03 17:10:29.810643",
+ "creation": "2026-07-29 14:20:51.050624",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -122,10 +122,12 @@
   "send_button",
   "offer_email_template",
   "offer_token",
+  "revised_offer_email_template",
+  "last_offer_template",
   "section_break_iqfg",
   "offer_status",
   "column_break_cwzv",
-  "response_date"
+  "response_datetime"
  ],
  "fields": [
   {
@@ -707,6 +709,7 @@
   },
   {
    "depends_on": "eval:doc.office_location",
+   "fetch_from": "office_location.custom_address",
    "fieldname": "office_address",
    "fieldtype": "Data",
    "label": "Office Address"
@@ -746,7 +749,8 @@
    "fieldname": "offer_status",
    "fieldtype": "Select",
    "label": "Offer Status",
-   "options": "Pending\nAccepted\nRejected"
+   "options": "Pending\nAccepted\nRejected",
+   "read_only": 1
   },
   {
    "fieldname": "section_break_iqfg",
@@ -757,15 +761,28 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "response_date",
+   "fieldname": "response_datetime",
    "fieldtype": "Datetime",
-   "label": "Response Date"
+   "label": "Response DateTime",
+   "read_only": 1
+  },
+  {
+   "fieldname": "revised_offer_email_template",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Revised Offer Email Template"
+  },
+  {
+   "fieldname": "last_offer_template",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Last Offer Template"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-07-27 16:39:50.918738",
+ "modified": "2026-07-30 10:24:56.168195",
  "modified_by": "Administrator",
  "module": "Candidate Onboarding",
  "name": "Candidate Application",

@@ -43,15 +43,14 @@ frappe.ready(function () {
 			// Already Accepted / Rejected
 			if (r.message.offer_status !== "Pending") {
 				render_offer_status(r.message.offer_status);
-
 				return;
 			}
 
 			// Pending -> Show Buttons
 			if (!$(".offer-actions").length) {
 				const buttons = `
-					<div class="offer-actions mt-4 text-center">
-						<button type="button" class="btn btn-success btn-accept mr-2">
+					<div class="offer-actions mt-4" style="display:flex; justify-content:flex-end; gap:10px;">
+						<button type="button" class="btn btn-success btn-accept">
 							Accept Offer
 						</button>
 
@@ -71,6 +70,10 @@ frappe.ready(function () {
 		e.preventDefault();
 		e.stopPropagation();
 
+		if (!confirm("Are you sure you want to accept this offer?")) {
+			return false;
+		}
+
 		submit_offer_response("Accepted");
 
 		return false;
@@ -81,6 +84,10 @@ frappe.ready(function () {
 		e.preventDefault();
 		e.stopPropagation();
 
+		if (!confirm("Are you sure you want to reject this offer?")) {
+			return false;
+		}
+
 		submit_offer_response("Rejected");
 
 		return false;
@@ -88,14 +95,17 @@ frappe.ready(function () {
 });
 
 function submit_offer_response(response) {
+	const offer_token = new URLSearchParams(window.location.search).get("token");
+
 	frappe.call({
 		method: "candidate_onboarding.candidate_onboarding.doctype.candidate_application.candidate_application.submit_offer_response",
 
 		args: {
-			offer_token: frappe.web_form.get_value("offer_token"),
+			offer_token: offer_token,
 			candidate_application: frappe.web_form.get_value("candidate_application"),
 			response: response,
 		},
+
 		freeze: true,
 		freeze_message: __("Submitting Response..."),
 

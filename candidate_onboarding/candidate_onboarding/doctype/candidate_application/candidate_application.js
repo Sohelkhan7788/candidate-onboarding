@@ -1,6 +1,6 @@
 let is_auto_rendering = false;
 let is_document_auto_rendering = false;
-
+let offer_snapshot = null;
 frappe.ui.form.on("Candidate Application", {
 	refresh(frm) {
 		// Hide Left Sidebar
@@ -29,6 +29,7 @@ frappe.ui.form.on("Candidate Application", {
 
 		render_document(frm);
 		render_submitted_documents(frm);
+
 
 		render_send_button(frm);
 
@@ -65,36 +66,44 @@ frappe.ui.form.on("Candidate Application", {
 			render_document_email(frm);
 		}
 
+		// ---------------- Offer Email ----------------
+
 		if (!frm.doc.offer_email_template) {
-			frm.set_value("offer_email_template", "Offer Email").then(() => {
-				render_offer_email_template(frm);
-			});
-		} else if (!frm.doc.offer_mail) {
-			render_offer_email_template(frm);
+			frm.set_value("offer_email_template", "Offer Email");
 		}
+
+		if (!frm.doc.revised_offer_email_template) {
+			frm.set_value("revised_offer_email_template", "Revised Offer Letter");
+		}
+
+		load_offer_snapshot(frm);
 	},
+	
 	offer_email_template(frm) {
-		render_offer_email_template(frm);
+		render_current_offer_template(frm);
+	},
+	revised_offer_email_template(frm) {
+		render_current_offer_template(frm);
 	},
 
 	joining_date(frm) {
-		render_offer_email_template(frm);
+		render_current_offer_template(frm);
 	},
 
 	annual_salary(frm) {
-		render_offer_email_template(frm);
+		render_current_offer_template(frm);
 	},
 
 	probation_period(frm) {
-		render_offer_email_template(frm);
+		render_current_offer_template(frm);
 	},
 
 	office_location(frm) {
-		render_offer_email_template(frm);
+		render_current_offer_template(frm);
 	},
 
 	designation(frm) {
-		render_offer_email_template(frm);
+		render_current_offer_template(frm);
 	},
 
 	// ---------------- Assignment ----------------
@@ -1149,6 +1158,7 @@ function render_document_email(frm) {
 
 			frm.set_value("document_mail", r.message).then(() => {
 				is_document_auto_rendering = false;
+				update_document_button(frm);
 			});
 		},
 	});
@@ -1172,7 +1182,7 @@ function call_send_required_documents(frm) {
 					if (frm.doc.document_email_manually_edited) {
 						update_document_button(frm);
 					} else {
-						render_assignment_email(frm);
+						render_document_email(frm);
 					}
 				});
 			}
@@ -1343,8 +1353,9 @@ function fetch_candidate(frm) {
 	});
 }
 
-function render_offer_email_template(frm) {
-	if (!frm.doc.offer_email_template) {
+function render_offer_email_template(frm, template_field = "offer_email_template") {
+	console.log("Rendering:", template_field, "=>", frm.doc[template_field]);
+	if (!frm.doc[template_field]) {
 		frm.set_value("offer_mail", "");
 		return;
 	}
@@ -1353,7 +1364,7 @@ function render_offer_email_template(frm) {
 		method: "candidate_onboarding.candidate_onboarding.doctype.candidate_application.candidate_application.get_offer_letter_email_template",
 
 		args: {
-			template: frm.doc.offer_email_template,
+			template: frm.doc[template_field],
 			data: {
 				name: frm.doc.name,
 				first_name_as_per_aadhar: frm.doc.first_name_as_per_aadhar,
@@ -1366,57 +1377,30 @@ function render_offer_email_template(frm) {
 			},
 		},
 
-		freeze: false,
-
 		callback(r) {
-			if (!r.message?.success) return;
+			console.log("Response received for:", template_field);
+			if (!r.message?.success) {
+				return;
+			}
 
 			frm.set_value("offer_mail", r.message.message);
 		},
 	});
 }
 function render_send_button(frm) {
-	const wrapper = frm.fields_dict.send_button.$wrapper;
-
-	wrapper.html(`
-		<div class="offer-mail_actions">
-
-			<button
-				type="button"
-				class="btn btn-dark btn-save-send-offer">
-				Save & Send Offer Mail
-			</button>
-
-			<button
-				type="button"
-				class="btn btn-secondary btn-resend-offer"
-				${frm.doc.offer_mail_status === "Sent" ? "" : "disabled"}>
-				Resend Offer Mail
-			</button>
-
-		</div>
-	`);
-
-	wrapper.off();
-
-	wrapper.on("click", ".btn-save-send-offer", function () {
-		frm.save().then(() => {
-			send_offer_mail(frm);
-		});
-	});
-
-	wrapper.on("click", ".btn-resend-offer", function () {
-		resend_offer_mail(frm);
+	frappe.call({
+		method: "candidate_onboarding.candidate_onboarding.doctype.candidate_application.candidate_application.get_offer_button_state",
+		args: {
+			candidate: frm.doc.name,
+		},
+		callback(r) {
+			build_offer_buttons(frm, r.message);
+		},
 	});
 }
 function send_offer_mail(frm) {
 	if (!frm.doc.offer_email_template) {
 		frappe.msgprint("Please select Offer Email Template.");
-		return;
-	}
-
-	if (!frm.doc.offer_mail) {
-		frappe.msgprint("Offer Mail is empty.");
 		return;
 	}
 
@@ -1437,8 +1421,10 @@ function send_offer_mail(frm) {
 				message: r.message.message,
 				indicator: "green",
 			});
-
-			frm.reload_doc();
+			frm.reload_doc().then(() => {
+				render_current_offer_template(frm);
+				render_send_button(frm);
+			});
 		},
 
 		error(err) {
@@ -1446,4 +1432,152 @@ function send_offer_mail(frm) {
 			frappe.msgprint(__("Failed to send Offer Mail."));
 		},
 	});
+}
+
+function resend_offer_mail(frm) {
+	frappe.call({
+		method: "candidate_onboarding.candidate_onboarding.doctype.candidate_application.candidate_application.resend_offer_mail",
+
+		args: {
+			docname: frm.doc.name,
+		},
+
+		freeze: true,
+		freeze_message: __("Sending Revised Offer Mail..."),
+
+		callback(r) {
+			if (r.exc) {
+				return;
+			}
+			frm.reload_doc().then(() => {
+				render_current_offer_template(frm);
+				render_send_button(frm);
+			});
+
+			frappe.show_alert({
+				message: r.message.message,
+				indicator: "green",
+			});
+		},
+
+		error(err) {
+			console.error(err);
+
+			frappe.msgprint(__("Failed to resend Offer Mail."));
+		},
+	});
+}
+
+function build_offer_buttons(frm, state) {
+	const wrapper = frm.fields_dict.send_button.$wrapper;
+
+	wrapper.html(`
+        <div class="offer-mail_actions">
+
+            <button
+                type="button"
+                class="btn btn-dark btn-save-send-offer"
+				${state.send ? "" : "disabled"}>
+                Save & Send Offer Mail
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-secondary btn-resend-offer"
+                ${state.resend ? "" : "disabled"}>
+                Resend Offer Mail
+            </button>
+
+        </div>
+    `);
+
+	wrapper.off();
+
+	wrapper.on("click", ".btn-save-send-offer", function () {
+		frappe.confirm("Do you want to send the offer mail?", function () {
+			if (frm.is_dirty()) {
+				frm.save().then(() => {
+					send_offer_mail(frm);
+				});
+			} else {
+				send_offer_mail(frm);
+			}
+		});
+	});
+
+	wrapper.on("click", ".btn-resend-offer", function () {
+		frappe.confirm("Do you want to resend the revised offer mail?", function () {
+			if (frm.is_dirty()) {
+				frm.save().then(() => {
+					resend_offer_mail(frm);
+				});
+			} else {
+				resend_offer_mail(frm);
+			}
+		});
+	});
+}
+function load_offer_snapshot(frm) {
+	if (!frm.doc.name) return;
+
+	frappe.call({
+		method: "candidate_onboarding.candidate_onboarding.doctype.candidate_application.candidate_application.get_offer_snapshot",
+
+		args: {
+			candidate: frm.doc.name,
+		},
+
+		callback(r) {
+			offer_snapshot = r.message || {};
+
+			render_current_offer_template(frm);
+		},
+	});
+}
+
+function normalize(value) {
+	return String(value || "").trim();
+}
+
+function is_offer_revised(frm) {
+	if (!offer_snapshot) {
+		return false;
+	}
+
+	const current = {
+		designation: normalize(frm.doc.designation),
+		joining_date: normalize(frm.doc.joining_date),
+		annual_salary: normalize(frm.doc.annual_salary),
+		probation_period: normalize(frm.doc.probation_period),
+		office_location: normalize(frm.doc.office_location),
+	};
+
+	const snapshot = {
+		designation: normalize(offer_snapshot.designation),
+		joining_date: normalize(offer_snapshot.joining_date),
+		annual_salary: normalize(offer_snapshot.annual_salary),
+		probation_period: normalize(offer_snapshot.probation_period),
+		office_location: normalize(offer_snapshot.location),
+	};
+
+	console.log("Current :", current);
+	console.log("Snapshot:", snapshot);
+
+	return JSON.stringify(current) !== JSON.stringify(snapshot);
+}
+function render_current_offer_template(frm) {
+	// Unsaved changes → Revised template
+	if (frm.doc.offer_status === "Rejected" && is_offer_revised(frm)) {
+		render_offer_email_template(frm, "revised_offer_email_template");
+		return;
+	}
+
+	// Saved template → Use whatever was last sent
+	if (frm.doc.last_offer_template) {
+		render_offer_email_template(frm, frm.doc.last_offer_template);
+		return;
+	}
+
+	// Default
+	render_offer_email_template(frm, "offer_email_template");
 }

@@ -27,6 +27,7 @@ footer,
 
 body {
 	padding-top: 0 !important;
+	margin: 0;
 }
 
 .page_content,
@@ -45,8 +46,78 @@ body {
 .container-xl,
 .container-lg,
 .container-md {
-	max-width: 100% !important;
 	width: 100% !important;
-	padding-left: 20px !important;
-	padding-right: 20px !important;
+	max-width: 1200px !important;
+	margin: 0 auto;
+	padding: 20px !important;
+	box-sizing: border-box;
+}
+
+/* ==========================================
+   Offer Action Buttons
+========================================== */
+
+.offer-actions {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 12px;
+	margin-top: 24px;
+	flex-wrap: wrap;
+}
+
+.offer-actions .btn {
+	min-width: 150px;
+	height: 42px;
+	font-weight: 600;
+	border-radius: 6px;
+}
+
+/* ==========================================
+   Tablet (<=768px)
+========================================== */
+
+@media (max-width: 768px) {
+
+	.container,
+	.container-xl,
+	.container-lg,
+	.container-md {
+		padding: 16px !important;
+	}
+
+	.offer-actions {
+		justify-content: center;
+		gap: 10px;
+	}
+
+	.offer-actions .btn {
+		min-width: 140px;
+	}
+}
+
+/* ==========================================
+   Mobile (<=576px)
+========================================== */
+
+@media (max-width: 576px) {
+
+	.container,
+	.container-xl,
+	.container-lg,
+	.container-md {
+		padding: 12px !important;
+	}
+
+	.offer-actions {
+		flex-direction: column;
+		align-items: stretch;
+		width: 100%;
+		gap: 12px;
+	}
+
+	.offer-actions .btn {
+		width: 100%;
+		min-width: unset;
+	}
 }
