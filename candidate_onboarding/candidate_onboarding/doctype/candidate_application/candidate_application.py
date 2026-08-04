@@ -4,6 +4,11 @@ import secrets
 from frappe import _
 from frappe.utils import now_datetime
 from frappe.model.document import Document
+from candidate_onboarding.candidate_onboarding.utils import (
+    get_or_create_token,
+    render_email,
+    get_email_template as render_template_body,
+)
 
 
 class CandidateApplication(Document):
@@ -34,6 +39,8 @@ def get_email_template(template,
                         assignment_submit_url=None
                             ):
 
+    
+
     if isinstance(doc, str):
         doc = json.loads(doc) # js se doc JSON string me aata hai python object bnane ke liye json.loads
 
@@ -61,13 +68,39 @@ def get_email_template(template,
     )
 
     return body
+
+
 @frappe.whitelist()
-def send_assignment(docname): # Candidate Application me Send assignment / Resend Assignment call krta hai
+def send_assignment(
+    docname,
+    assignment_link=None,
+    assignment_attachment=None,
+    email_template=None,
+    assignment_mail=None,
+    email_manually_edited=0,
+):
+    # -------------------------
+    # Fetch Candidate
+    # -------------------------
 
+    doc = frappe.get_doc(
+        "Candidate Application",
+        docname
+    )
 
-    # databse se poora candidate application record lekar aata hai and result doc me store ho jata hai
-    # then we can use doc.name, doc.email, doc.assignment_link etc.
-    doc = frappe.get_doc("Candidate Application", docname)
+    # -------------------------
+    # Latest Values From Form
+    # -------------------------
+
+    email_manually_edited = frappe.utils.cint(
+        email_manually_edited
+    )
+
+    doc.assignment_link = assignment_link or ""
+    doc.assignment_attachment = assignment_attachment or ""
+    doc.email_template = email_template or ""
+    doc.assignment_mail = assignment_mail or ""
+    doc.email_manually_edited = email_manually_edited
 
     # -------------------------
     # Resend Assignment
@@ -75,7 +108,6 @@ def send_assignment(docname): # Candidate Application me Send assignment / Resen
 
     if doc.submitted_assignment:
 
-        # Delete old Assignment Submission
         old_submission = frappe.db.get_value(
             "Assignment Submission",
             {
@@ -90,31 +122,9 @@ def send_assignment(docname): # Candidate Application me Send assignment / Resen
                 old_submission,
                 ignore_permissions=True
             )
-            frappe.db.commit()
 
-        frappe.errprint("OLD SUBMISSION = " + str(old_submission))
-
-        exists = frappe.db.exists(
-            "Assignment Submission",
-            {
-                "assignment_token": doc.assignment_token
-            }
-        )
-
-        frappe.errprint("EXISTS AFTER DELETE = " + str(exists))
-
-        # Clear submitted assignment
-        doc.db_set("submitted_assignment", "")
-
-        # Generate new token
-        if not doc.assignment_token:
-            doc.db_set(
-                "assignment_token",
-                secrets.token_urlsafe(32),
-                update_modified=False
-            )
-
-            doc.reload()
+        # Candidate can submit new assignment again
+        doc.submitted_assignment = ""
 
     # -------------------------
     # Validation
@@ -122,91 +132,90 @@ def send_assignment(docname): # Candidate Application me Send assignment / Resen
 
     if not doc.assignment_link and not doc.assignment_attachment:
         frappe.throw(
-            _("Please provide either Assignment Link or Assignment Attachment.")
+            _(
+                "Please provide either Assignment Link "
+                "or Assignment Attachment."
+            )
         )
 
     if doc.assignment_link and doc.assignment_attachment:
         frappe.throw(
-            _("Please provide only one assignment method (Link OR Attachment).")
+            _(
+                "Please provide only one assignment method "
+                "(Link OR Attachment)."
+            )
         )
 
     if not doc.email:
-        frappe.throw(_("Candidate Email is required."))
+        frappe.throw(
+            _("Candidate Email is required.")
+        )
 
     if not doc.email_template:
-        frappe.throw(_("Please select an Email Template."))
+        frappe.throw(
+            _("Please select an Email Template.")
+        )
 
     # -------------------------
     # Assignment View URL
     # -------------------------
 
-    assignment_url = "" # if assignment link use direct
+    assignment_url = ""
 
     if doc.assignment_link:
-        assignment_url = doc.assignment_link #if assignment attachment uska public url bnao
+        assignment_url = doc.assignment_link
 
     elif doc.assignment_attachment:
-        assignment_url = frappe.utils.get_url(doc.assignment_attachment)
-
-
-    
-    # candidate ko first time random token dena
-
-    if not doc.assignment_token:
-        doc.db_set(
-            "assignment_token",
-            secrets.token_urlsafe(32),
-            update_modified=False
+        assignment_url = frappe.utils.get_url(
+            doc.assignment_attachment
         )
-        doc.reload()
-    if not doc.assignment_token:
-      frappe.throw(_("Unable to generate assignment token."))
 
-
-    # Token generate hokar email me jata hai
-    assignment_submit_url = (
-        f"{frappe.utils.get_url()}/submit-assignment/new"
-        f"?token={doc.assignment_token}"
-)
     # -------------------------
-    # Subject
+    # Token
     # -------------------------
-
-    template = frappe.get_doc("Email Template", doc.email_template)
-
-    subject = frappe.render_template(
-        template.subject,
-        {
-            "doc": doc
-        }
+    
+    assignment_token = get_or_create_token(
+        doc,
+        "assignment_token"
     )
 
     # -------------------------
-    # Email Body
+    # Assignment Submit URL
     # -------------------------
 
-    if doc.email_manually_edited:
-        email_source = doc.assignment_mail
-    else:
-        email_source = template.response_html
+    assignment_submit_url = (
+        f"{frappe.utils.get_url()}/submit-assignment/new"
+        f"?token={assignment_token}"
+    )
 
-#     frappe.errprint({
-#     "assignment_submit_url": assignment_submit_url,
-#     "assignment_url": assignment_url,
-# })
+    # -------------------------
+    # Email Source
+    # -------------------------
 
-    message = frappe.render_template(
-        email_source,
+    email_source = (
+        doc.assignment_mail
+        if doc.email_manually_edited
+        else None
+    )
+
+    # -------------------------
+    # Render Email
+    # -------------------------
+
+    subject, message = render_email(
+        doc.email_template,
         {
             "doc": doc,
             "assignment_view_url": assignment_url,
             "assignment_submit_url": assignment_submit_url,
-        }
+        },
+        email_source,
     )
-    # -------------------------
-    # Send Mail
-    # -------------------------
 
+    # -------------------------
+    # Send Email
+    # -------------------------
+    # doc.assignment_mail = message
     frappe.sendmail(
         recipients=[doc.email],
         subject=subject,
@@ -214,15 +223,18 @@ def send_assignment(docname): # Candidate Application me Send assignment / Resen
     )
 
     # -------------------------
-    # Update Candidate Application
+    # Update Candidate
     # -------------------------
 
-    doc.db_set("assignment_mail", message) # jo final mail gyi usko save kar deta hai database me
-    doc.db_set("assignment_status", "Sent") # assignment status ko update krke Sent kar deta hai
-    doc.db_set("current_stage", "Assignment Sent") # current stage update ho jati hai interview me
+    doc.assignment_mail = message
+    doc.assignment_status = "Sent"
+    doc.current_stage = "Assignment Sent"
+
+    doc.save(
+        ignore_permissions=True
+    )
 
     return "Assignment Email Sent Successfully"
-
 @frappe.whitelist()
 def get_interviews(candidate):
 
@@ -373,6 +385,11 @@ def send_required_documents(docname):
     doc = frappe.get_doc("Candidate Application", docname)
 
     # ---------------- Validation ----------------
+    if not doc.selected_documents:
+        frappe.throw(_("Please select required documents."))
+    selected_documents = json.loads(doc.selected_documents or "[]")
+    if not selected_documents:
+        frappe.throw(_("Please select at least one required document."))
 
     if not doc.document_email_template:
         frappe.throw(_("Please Select a Document Email Template"))
@@ -458,29 +475,15 @@ def send_required_documents(docname):
 
     # ---------------- Email Template ----------------
 
-    template = frappe.get_doc(
-        "Email Template",
-        doc.document_email_template
-    )
+    email_source = doc.document_mail or None
 
-    subject = frappe.render_template(
-        template.subject,
-        {
-            "doc": doc
-        }
-    )
-
-    if doc.document_mail:
-        email_source = doc.document_mail
-    else:
-        email_source = template.response_html
-
-    message = frappe.render_template(
-        email_source,
+    subject, message = render_email(
+        doc.document_email_template,
         {
             "doc": doc,
-            "document_submit_url": document_submit_url
-        }
+            "document_submit_url": document_submit_url,
+        },
+        email_source,
     )
 
     # ---------------- Send Email ----------------
@@ -1004,12 +1007,6 @@ def get_offer_letter_email_template(template, data):
     offer_response_url = get_offer_response_url(
         offer.offer_token if offer else None
     )
-    
-
-    email_template = frappe.get_doc(
-        "Email Template",
-        template
-    )
 
     # Use latest form values instead of DB values
     preview_doc = frappe._dict(candidate.as_dict())
@@ -1024,23 +1021,23 @@ def get_offer_letter_email_template(template, data):
             "address"
         )
 
+    
     context = {
         "doc": preview_doc,
         "settings": settings,
         "offer_response_url": offer_response_url,
     }
 
+    subject, message = render_email(
+    template,
+    context
+)
+
     return {
-        "success": True,
-        "subject": frappe.render_template(
-            email_template.subject,
-            context
-        ),
-        "message": frappe.render_template(
-            email_template.response_html,
-            context
-        )
-    }
+    "success": True,
+    "subject": subject,
+    "message": message,
+}
 
 def generate_offer_token():
     return secrets.token_urlsafe(32)
@@ -1138,12 +1135,21 @@ def get_offer_response_url(token):
         f"?token={token}"
     )
 
-def _send_offer_mail(docname, template_field, is_resend=False):
+def _send_offer_mail( docname, template_field, is_resend=False):
 
     candidate = frappe.get_doc(
         "Candidate Application",
         docname
     )
+    if not candidate.annual_salary:
+        frappe.throw("Candidate Annual Salary is required.")
+
+    if not candidate.joining_date:
+        frappe.throw("Candidate Joining Date is required.")
+
+    if not candidate.probation_period:
+        frappe.throw("Candidate Probation Period is required.")
+
 
     if not candidate.email:
         frappe.throw("Candidate Email is required.")
@@ -1202,27 +1208,18 @@ def _send_offer_mail(docname, template_field, is_resend=False):
     )
 
         
-    email_template = frappe.get_doc(
-        "Email Template",
-        template
-    )
-
     context = {
-        "doc": candidate,
-        "settings": settings,
-        "office": office,
-        "offer_response_url": offer_response_url,
+    "doc": candidate,
+    "settings": settings,
+    "office": office,
+    "offer_response_url": offer_response_url,
     }
 
-    subject = frappe.render_template(
-        email_template.subject,
+    subject, message = render_email(
+        template,
         context
     )
 
-    message = frappe.render_template(
-        email_template.response_html,
-        context
-    )
 
     frappe.sendmail(
         recipients=[candidate.email],
@@ -1426,3 +1423,442 @@ def get_offer_snapshot(candidate):
     }
 
 
+@frappe.whitelist()
+def get_agreement_email_template(template, doc):
+    
+    if isinstance(doc, str):
+        doc = frappe.parse_json(doc)
+
+    # --------------------------------
+    # Use existing token only
+    # Do NOT generate new token here
+    # --------------------------------
+
+    agreement_token = doc.get("agreement_token")
+
+    if agreement_token:
+        agreement_submit_url = (
+            f"{frappe.utils.get_url()}/agreement/new"
+            f"?token={agreement_token}"
+        )
+    else:
+        agreement_submit_url = "#"
+
+    # --------------------------------
+    # Render Agreement Email
+    # --------------------------------
+
+    mail = render_template_body(
+        template,
+        {
+            "doc": doc,
+            "agreement_submit_url": agreement_submit_url,
+        },
+    )
+
+    return {
+        "mail": mail
+    }
+@frappe.whitelist()
+def send_agreement(
+    docname,
+    upload_agreement=None,
+    agreement_email_template=None,
+    agreement_mail=None,
+    agreement_email_manually_edited=0,
+):
+    # -------------------------
+    # Fetch Candidate
+    # -------------------------
+
+    doc = frappe.get_doc(
+        "Candidate Application",
+        docname
+    )
+
+    # -------------------------
+    # Latest Values From Form
+    # -------------------------
+
+    upload_agreement = upload_agreement or ""
+    agreement_email_template = agreement_email_template or ""
+    agreement_mail = agreement_mail or ""
+
+    agreement_email_manually_edited = frappe.utils.cint(
+        agreement_email_manually_edited
+    )
+
+    # -------------------------
+    # Validation
+    # -------------------------
+
+    if not upload_agreement:
+        frappe.throw(
+            _("Please upload the Agreement before sending.")
+        )
+
+    if not doc.email:
+        frappe.throw(
+            _("Candidate Email is required.")
+        )
+
+    if not agreement_email_template:
+        frappe.throw(
+            _("Please select an Agreement Email Template.")
+        )
+
+    # -------------------------
+    # Token
+    # -------------------------
+
+    agreement_token = get_or_create_token(
+        doc,
+        "agreement_token"
+    )
+
+    # NOTE:
+    # get_or_create_token() doc.reload() karta hai.
+    # Isliye form se aaye agreement values ko
+    # local variables se hi use karenge.
+
+    # -------------------------
+    # Agreement Record
+    # -------------------------
+
+    agreement_name = frappe.db.get_value(
+        "Agreement",
+        {
+            "candidate_application": doc.name
+        },
+        "name"
+    )
+
+    if agreement_name:
+        agreement = frappe.get_doc(
+            "Agreement",
+            agreement_name
+        )
+
+        agreement.agreement_token = agreement_token
+        agreement.agreement_status = "Pending"
+
+        agreement.save(
+            ignore_permissions=True
+        )
+
+    else:
+        agreement = frappe.new_doc("Agreement")
+
+        agreement.candidate_application = doc.name
+        agreement.agreement_token = agreement_token
+        agreement.agreement_status = "Pending"
+
+        agreement.insert(
+            ignore_permissions=True
+        )
+
+    # -------------------------
+    # Agreement Submit URL
+    # -------------------------
+
+    agreement_submit_url = (
+        f"{frappe.utils.get_url()}/agreement/new"
+        f"?token={agreement_token}"
+    )
+
+    # -------------------------
+    # Email Source
+    # -------------------------
+
+    email_source = (
+        agreement_mail
+        if agreement_email_manually_edited
+        else None
+    )
+
+    # -------------------------
+    # Render Email
+    # -------------------------
+
+    subject, message = render_email(
+        agreement_email_template,
+        {
+            "doc": doc,
+            "agreement_submit_url": agreement_submit_url,
+        },
+        email_source,
+    )
+
+
+    # -------------------------
+    # Send Email
+    # -------------------------
+
+    frappe.sendmail(
+        recipients=[doc.email],
+        subject=subject,
+        message=message
+    )
+
+    # -------------------------
+    # Update Candidate
+    # -------------------------
+
+    # Form se aaye latest values ko token ke
+    # doc.reload() ke baad document me wapas set karo.
+
+    doc.upload_agreement = upload_agreement
+    doc.agreement_email_template = agreement_email_template
+    doc.agreement_email_manually_edited = (
+        agreement_email_manually_edited
+    )
+
+    doc.agreement_mail = message
+    doc.agreement_status = "Sent"
+    doc.current_stage = "Agreement Sent"
+
+    doc.save(
+        ignore_permissions=True
+    )
+
+    return "Agreement Email Sent Successfully"
+
+@frappe.whitelist(allow_guest=True)
+def get_agreement_by_token(token):
+    if not token:
+        return {
+            "valid": False,
+            "message": "Invalid Agreement Link."
+        }
+
+    agreement = frappe.db.get_value(
+        "Agreement",
+        {"agreement_token": token},
+        [
+            "name",
+            "candidate_application",
+            "agreement_token",
+            "agreement_status",
+        ],
+        as_dict=True,
+    )
+
+    if not agreement:
+        return {
+            "valid": False,
+            "message": "Invalid or expired Agreement Link."
+        }
+
+    candidate = frappe.db.get_value(
+        "Candidate Application",
+        agreement.candidate_application,
+        [
+            "candidate_id",
+            "upload_agreement",
+            "agreement_status",
+        ],
+        as_dict=True,
+    )
+
+    if not candidate or not candidate.upload_agreement:
+        return {
+            "valid": False,
+            "message": "Agreement is not available."
+        }
+
+    return {
+        "valid": True,
+        "candidate_application": agreement.candidate_application,
+        "candidate_id": candidate.candidate_id,
+        "agreement_token": agreement.agreement_token,
+        "agreement_status": agreement.agreement_status,
+    }
+
+@frappe.whitelist(allow_guest=True)
+def download_agreement(token, candidate_id=None):
+    # -------------------------
+    # Validate Token
+    # -------------------------
+
+    if not token or not candidate_id:
+        frappe.throw(
+            _("Invalid Agreement Link."),
+            frappe.PermissionError
+        )
+
+    # -------------------------
+    # Find Agreement
+    # -------------------------
+
+    candidate = frappe.db.get_value(
+        "Candidate Application",
+        {
+            "agreement_token": token,
+            "candidate_id": candidate_id,
+        },
+        ["name", "upload_agreement"],
+        as_dict=True,
+    )
+
+    if not candidate:
+        frappe.throw(
+            _("Invalid or expired Agreement Link."),
+            frappe.PermissionError
+        )
+
+    agreement = frappe.db.get_value(
+        "Agreement",
+        {
+            "candidate_application": candidate.name
+        },
+        [
+            
+            "candidate_application",
+            "agreement_status",
+        ],
+        as_dict=True,
+    )
+    if not agreement:
+        frappe.throw(
+            _("Agreement record not found."),
+            frappe.PermissionError
+        )
+
+    # -------------------------
+    # Get Agreement File URL
+    # -------------------------
+
+    file_url = candidate.upload_agreement
+
+    if not file_url:
+        frappe.throw(
+            _("Agreement file not found.")
+        )
+
+    # -------------------------
+    # Find File Document
+    # -------------------------
+
+    file_name = frappe.db.get_value(
+        "File",
+        {
+            "file_url": file_url
+        },
+        "name"
+    )
+
+    if not file_name:
+        frappe.throw(
+            _("Agreement file record not found.")
+        )
+
+    # -------------------------
+    # Get File
+    # -------------------------
+
+    file_doc = frappe.get_doc(
+        "File",
+        file_name
+    )
+
+    content = file_doc.get_content()
+
+    # -------------------------
+    # Download Response
+    # -------------------------
+
+    frappe.local.response.filename = file_doc.file_name
+    frappe.local.response.filecontent = content
+    frappe.local.response.type = "download"
+@frappe.whitelist(allow_guest=True)
+def acknowledge_agreement(token):
+    # -------------------------
+    # Validate Token
+    # -------------------------
+
+    if not token:
+        frappe.throw(
+            _("Invalid Agreement Link."),
+            frappe.PermissionError
+        )
+
+    # -------------------------
+    # Get Agreement
+    # -------------------------
+
+    agreement = frappe.db.get_value(
+        "Agreement",
+        {
+            "agreement_token": token
+        },
+        [
+            "name",
+            "candidate_application",
+            "agreement_status",
+        ],
+        as_dict=True,
+    )
+
+    if not agreement:
+        frappe.throw(
+            _("Invalid or expired Agreement Link."),
+            frappe.PermissionError
+        )
+
+    # -------------------------
+    # Already Acknowledged
+    # -------------------------
+
+    if agreement.agreement_status == "Accepted":
+        return {
+            "success": True,
+            "message": "Agreement already acknowledged."
+        }
+
+    # -------------------------
+    # Exact Server Timestamp
+    # -------------------------
+
+    acknowledged_at = frappe.utils.now_datetime()
+
+
+    # -------------------------
+    # Update Agreement
+    # -------------------------
+
+    agreement_doc = frappe.get_doc(
+        "Agreement",
+        agreement.name
+    )
+
+    agreement_doc.agreement_status = "Accepted"
+
+    agreement_doc.save(
+        ignore_permissions=True
+    )
+
+    # -------------------------
+    # Update Candidate Application
+    # -------------------------
+
+    candidate = frappe.get_doc(
+        "Candidate Application",
+        agreement.candidate_application
+    )
+
+    candidate.acknowledge_datetime = acknowledged_at
+    candidate.agreement_status = "Submitted"
+    candidate.current_stage = "Agreement Signed"
+
+    candidate.save(
+        ignore_permissions=True
+    )
+
+    # -------------------------
+    # Response
+    # -------------------------
+
+    return {
+        "success": True,
+        "acknowledge_datetime": str(acknowledged_at),
+    }

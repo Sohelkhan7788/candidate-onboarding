@@ -1,0 +1,61 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "hash",
+ "creation": "2026-07-31 10:42:48.579400",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "candidate_application",
+  "agreement_token",
+  "agreement_status"
+ ],
+ "fields": [
+  {
+   "fieldname": "candidate_application",
+   "fieldtype": "Link",
+   "label": "Candidate Application",
+   "options": "Candidate Application"
+  },
+  {
+   "fieldname": "agreement_token",
+   "fieldtype": "Data",
+   "label": "Agreement Token"
+  },
+  {
+   "fieldname": "agreement_status",
+   "fieldtype": "Select",
+   "label": "Agreement Status",
+   "options": "Pending\nAccepted\nRejected"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-07-31 10:45:06.458377",
+ "modified_by": "Administrator",
+ "module": "Candidate Onboarding",
+ "name": "Agreement",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

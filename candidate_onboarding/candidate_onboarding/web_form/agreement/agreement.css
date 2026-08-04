@@ -1,0 +1,557 @@
+/* ==========================================
+   Hide ERPNext Header
+========================================== */
+
+.navbar,
+.navbar.navbar-expand,
+#navbar-breadcrumbs,
+header,
+header.navbar {
+	display: none !important;
+}
+
+
+/* ==========================================
+   Hide ERPNext Footer
+========================================== */
+
+footer,
+.footer,
+.web-footer,
+.website-footer {
+	display: none !important;
+}
+
+
+/* ==========================================
+   Base Page Reset
+========================================== */
+
+html,
+body {
+	margin: 0 !important;
+	padding: 0 !important;
+
+	width: 100%;
+	min-height: 100%;
+
+	overflow-x: hidden;
+}
+
+body {
+	padding-top: 0 !important;
+}
+
+
+/* ==========================================
+   Remove Default Page Top Space
+========================================== */
+
+.page_content,
+.page-content,
+.website-content,
+.web-page-content {
+	margin-top: 0 !important;
+	padding-top: 0 !important;
+}
+
+
+/* ==========================================
+   Main Page Container
+========================================== */
+
+.container,
+.container-xl,
+.container-lg,
+.container-md {
+	width: 100% !important;
+	max-width: 100% !important;
+
+	padding-left: 20px !important;
+	padding-right: 20px !important;
+
+	box-sizing: border-box !important;
+}
+
+
+/* ==========================================
+   Actual Agreement Outer Card
+
+   JS:
+   agreement_card.addClass("custom-agreement-card");
+========================================== */
+
+.custom-agreement-card {
+	display: block !important;
+
+	width: 100% !important;
+	max-width: none !important;
+
+	margin: 0 !important;
+
+	border: none !important;
+	border-top: none !important;
+	border-right: none !important;
+	border-bottom: none !important;
+	border-left: none !important;
+
+	outline: none !important;
+	box-shadow: none !important;
+
+	background: transparent !important;
+
+	box-sizing: border-box !important;
+}
+
+
+/* ==========================================
+   Remove Outer Card Pseudo Elements
+========================================== */
+
+.custom-agreement-card::before,
+.custom-agreement-card::after {
+	content: none !important;
+	display: none !important;
+
+	border: none !important;
+	box-shadow: none !important;
+}
+
+
+/* ==========================================
+   Agreement Inner Content Area
+
+   JS:
+   content_area.addClass("agreement-content-area");
+========================================== */
+
+.agreement-content-area {
+	display: block !important;
+
+	width: 100% !important;
+	max-width: none !important;
+
+	margin: 0 !important;
+	padding-left: 0 !important;
+	padding-right: 0 !important;
+
+	border: none !important;
+	border-top: none !important;
+	border-right: none !important;
+	border-bottom: none !important;
+	border-left: none !important;
+
+	outline: none !important;
+	box-shadow: none !important;
+
+	background: transparent !important;
+
+	box-sizing: border-box !important;
+}
+
+
+/* ==========================================
+   Remove Inner Content Pseudo Elements
+========================================== */
+
+.agreement-content-area::before,
+.agreement-content-area::after {
+	content: none !important;
+	display: none !important;
+
+	border: none !important;
+}
+
+
+/* ==========================================
+   Remove Frappe Horizontal Lines / Dividers
+========================================== */
+
+.custom-agreement-card hr,
+.agreement-content-area hr {
+	display: none !important;
+
+	height: 0 !important;
+
+	margin: 0 !important;
+	padding: 0 !important;
+
+	border: 0 !important;
+	border-top: none !important;
+	border-bottom: none !important;
+}
+
+
+/* ==========================================
+   Remove Frappe Section Borders
+========================================== */
+
+.custom-agreement-card .form-section,
+.custom-agreement-card .section-head,
+.custom-agreement-card .section-body,
+.custom-agreement-card .form-column,
+.agreement-content-area .form-section,
+.agreement-content-area .section-head,
+.agreement-content-area .section-body,
+.agreement-content-area .form-column {
+	border: none !important;
+	border-top: none !important;
+	border-bottom: none !important;
+
+	box-shadow: none !important;
+}
+
+
+/* ==========================================
+   Agreement Action Container
+========================================== */
+
+.agreement-action-container {
+	display: block !important;
+
+	width: 100% !important;
+	max-width: none !important;
+
+	margin: 0 !important;
+
+	padding-top: 20px !important;
+	padding-left: 0 !important;
+	padding-right: 0 !important;
+	padding-bottom: 0 !important;
+
+	border: none !important;
+	border-top: none !important;
+	border-right: none !important;
+	border-bottom: none !important;
+	border-left: none !important;
+
+	outline: none !important;
+	box-shadow: none !important;
+
+	background: transparent !important;
+
+	box-sizing: border-box !important;
+}
+
+
+/* ==========================================
+   Remove Action Container Pseudo Elements
+========================================== */
+
+.agreement-action-container::before,
+.agreement-action-container::after {
+	content: none !important;
+	display: none !important;
+
+	border: none !important;
+}
+
+
+/* ==========================================
+   Common Agreement Row
+========================================== */
+
+.agreement-row {
+	display: flex !important;
+
+	width: 100% !important;
+	max-width: none !important;
+
+	align-items: center !important;
+
+	margin-left: 0 !important;
+	margin-right: 0 !important;
+
+	padding-left: 0 !important;
+	padding-right: 0 !important;
+
+	border: none !important;
+	outline: none !important;
+	box-shadow: none !important;
+
+	box-sizing: border-box !important;
+}
+
+
+/* ==========================================
+   Row 1
+   Download Agreement → LEFT
+========================================== */
+
+.agreement-download-row {
+	justify-content: flex-start !important;
+
+	margin-top: 0 !important;
+	margin-bottom: 28px !important;
+}
+
+
+/* ==========================================
+   Row 2
+   Acknowledge → RIGHT
+========================================== */
+
+.agreement-acknowledge-row {
+	justify-content: flex-end !important;
+
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+}
+
+
+/* ==========================================
+   Common Agreement Button Styling
+========================================== */
+
+.btn-download-agreement,
+.btn-acknowledge-agreement {
+	display: inline-flex !important;
+
+	align-items: center !important;
+	justify-content: center !important;
+
+	width: auto !important;
+
+	min-width: 170px;
+	min-height: 40px;
+
+	flex: 0 0 auto !important;
+
+	padding: 8px 18px !important;
+
+	margin: 0 !important;
+
+	white-space: nowrap;
+
+	box-sizing: border-box !important;
+}
+
+
+/* ==========================================
+   Download Button
+========================================== */
+
+.btn-download-agreement {
+	cursor: pointer;
+}
+
+
+/* ==========================================
+   Acknowledge Button
+========================================== */
+
+.btn-acknowledge-agreement {
+	cursor: pointer;
+}
+
+
+/* ==========================================
+   Acknowledged / Disabled
+========================================== */
+
+.btn-acknowledge-agreement:disabled {
+	cursor: not-allowed !important;
+	opacity: 0.65;
+}
+
+
+/* ==========================================
+   Invalid Agreement Page
+========================================== */
+
+.agreement-invalid-page {
+	width: 100%;
+
+	margin: 0 !important;
+
+	padding: 50px 20px;
+
+	text-align: center;
+
+	border: none !important;
+	outline: none !important;
+	box-shadow: none !important;
+
+	background: transparent !important;
+
+	box-sizing: border-box !important;
+}
+
+.agreement-invalid-page h3 {
+	margin-top: 0;
+	margin-bottom: 12px;
+}
+
+.agreement-invalid-page p {
+	margin: 0;
+}
+
+
+/* ==========================================
+   TABLET
+   <= 768px
+========================================== */
+
+@media (max-width: 768px) {
+
+	.container,
+	.container-xl,
+	.container-lg,
+	.container-md {
+		padding-left: 15px !important;
+		padding-right: 15px !important;
+	}
+
+
+	/* Agreement content */
+
+	.agreement-action-container {
+		padding-top: 18px !important;
+	}
+
+
+	/* Download */
+
+	.agreement-download-row {
+		margin-bottom: 22px !important;
+	}
+
+
+	/* Acknowledge */
+
+	.agreement-acknowledge-row {
+		justify-content: flex-end !important;
+	}
+
+
+	/* Buttons */
+
+	.btn-download-agreement,
+	.btn-acknowledge-agreement {
+		min-width: 150px;
+		min-height: 40px;
+
+		padding: 8px 15px !important;
+	}
+}
+
+
+/* ==========================================
+   MOBILE
+   <= 576px
+========================================== */
+
+@media (max-width: 576px) {
+
+	.container,
+	.container-xl,
+	.container-lg,
+	.container-md {
+		padding-left: 12px !important;
+		padding-right: 12px !important;
+	}
+
+
+	/* Agreement Content */
+
+	.agreement-content-area {
+		width: 100% !important;
+	}
+
+
+	.agreement-action-container {
+		width: 100% !important;
+
+		padding-top: 15px !important;
+	}
+
+
+	/* ======================================
+	   Mobile Layout
+
+	   [ Download Agreement ]
+
+	   [ Acknowledge ]
+
+	   Both Full Width
+	====================================== */
+
+	.agreement-download-row,
+	.agreement-acknowledge-row {
+		width: 100% !important;
+
+		justify-content: flex-start !important;
+	}
+
+
+	.agreement-download-row {
+		margin-bottom: 12px !important;
+	}
+
+
+	.agreement-acknowledge-row {
+		margin-bottom: 0 !important;
+	}
+
+
+	/* Full Width Buttons */
+
+	.btn-download-agreement,
+	.btn-acknowledge-agreement {
+		width: 100% !important;
+
+		min-width: 0 !important;
+		min-height: 44px;
+
+		padding: 10px 12px !important;
+
+		box-sizing: border-box !important;
+	}
+
+
+	/* Invalid Agreement */
+
+	.agreement-invalid-page {
+		padding: 35px 15px;
+	}
+}
+
+
+/* ==========================================
+   VERY SMALL MOBILE
+   <= 360px
+========================================== */
+
+@media (max-width: 360px) {
+
+	.container,
+	.container-xl,
+	.container-lg,
+	.container-md {
+		padding-left: 10px !important;
+		padding-right: 10px !important;
+	}
+
+
+	.agreement-action-container {
+		padding-top: 12px !important;
+	}
+
+
+	.agreement-download-row {
+		margin-bottom: 10px !important;
+	}
+
+
+	.btn-download-agreement,
+	.btn-acknowledge-agreement {
+		width: 100% !important;
+
+		min-width: 0 !important;
+		min-height: 42px;
+
+		padding: 9px 10px !important;
+
+		font-size: 13px;
+	}
+}

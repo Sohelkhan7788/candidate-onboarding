@@ -127,7 +127,55 @@
   "section_break_iqfg",
   "offer_status",
   "column_break_cwzv",
-  "response_datetime"
+  "response_datetime",
+  "agreement_tab",
+  "upload_agreement",
+  "column_break_8h7w",
+  "section_break_yvor",
+  "acknowledge_datetime",
+  "section_break_zadm",
+  "send",
+  "section_break_onwx",
+  "agreement_mail",
+  "agreement_status",
+  "agreement_token",
+  "agreement_email_template",
+  "agreement_email_manually_edited",
+  "tab_8_tab",
+  "personal_details_section",
+  "date_of_birth",
+  "emergency_contact_name",
+  "pan_card_number",
+  "month_and_year_of_graduation",
+  "postal_address",
+  "column_break_qgdl",
+  "blood_group",
+  "emergency_contact_number",
+  "aadhar_card_no",
+  "permanent_address",
+  "document_details_section",
+  "sanad_id",
+  "bar_id",
+  "column_break_krog",
+  "sanad_id_start_date",
+  "bank_account_details_section",
+  "bank_account_name",
+  "bank_name",
+  "bank_branch",
+  "column_break_fywp",
+  "account_number",
+  "ifsc_code",
+  "last_company_details_section",
+  "last_company_name",
+  "from",
+  "column_break_jerd",
+  "to",
+  "other_details_section",
+  "highest_degree",
+  "highest_degree_completion_year",
+  "column_break_rddv",
+  "highest_degree_college",
+  "hobbies"
  ],
  "fields": [
   {
@@ -527,7 +575,6 @@
   {
    "fieldname": "email_template",
    "fieldtype": "Link",
-   "hidden": 1,
    "label": "Email Template",
    "options": "Email Template",
    "read_only": 1
@@ -777,12 +824,251 @@
    "fieldtype": "Data",
    "hidden": 1,
    "label": "Last Offer Template"
+  },
+  {
+   "depends_on": "eval:doc.offer_status==\"Accepted\"",
+   "fieldname": "agreement_tab",
+   "fieldtype": "Tab Break",
+   "label": "Agreement"
+  },
+  {
+   "fieldname": "upload_agreement",
+   "fieldtype": "Text",
+   "label": "Upload Agreement"
+  },
+  {
+   "fieldname": "section_break_yvor",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "acknowledge_datetime",
+   "fieldtype": "Datetime",
+   "label": "Acknowledge DateTime"
+  },
+  {
+   "fieldname": "section_break_zadm",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "send",
+   "fieldtype": "Text"
+  },
+  {
+   "fieldname": "section_break_onwx",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "agreement_status",
+   "fieldtype": "Select",
+   "label": "Agreement Status",
+   "options": "Draft\nSent\nSubmitted\nVerified\nRejected"
+  },
+  {
+   "fieldname": "agreement_token",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Agreement Token"
+  },
+  {
+   "fieldname": "agreement_email_template",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Agreement Email Template",
+   "options": "Email Template"
+  },
+  {
+   "fieldname": "agreement_mail",
+   "fieldtype": "Text Editor",
+   "label": "Email Preview"
+  },
+  {
+   "default": "0",
+   "fieldname": "agreement_email_manually_edited",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Agreement Email Manually Edited"
+  },
+  {
+   "fieldname": "column_break_8h7w",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tab_8_tab",
+   "fieldtype": "Tab Break",
+   "label": "Pre Onboarding"
+  },
+  {
+   "fieldname": "personal_details_section",
+   "fieldtype": "Section Break",
+   "label": "Personal Details"
+  },
+  {
+   "fieldname": "date_of_birth",
+   "fieldtype": "Date",
+   "label": "Date of Birth"
+  },
+  {
+   "fieldname": "emergency_contact_name",
+   "fieldtype": "Data",
+   "label": "Emergency Contact Name"
+  },
+  {
+   "fieldname": "pan_card_number",
+   "fieldtype": "Data",
+   "label": "Pan Card Number"
+  },
+  {
+   "fieldname": "month_and_year_of_graduation",
+   "fieldtype": "Date",
+   "label": "Month and Year of Graduation"
+  },
+  {
+   "fieldname": "postal_address",
+   "fieldtype": "Small Text",
+   "label": "Postal Address"
+  },
+  {
+   "fieldname": "column_break_qgdl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "blood_group",
+   "fieldtype": "Select",
+   "label": "Blood Group",
+   "options": "A+\nA-\nB+\nB-\nAB+\nAB-\nO+\nO-"
+  },
+  {
+   "fieldname": "emergency_contact_number",
+   "fieldtype": "Int",
+   "label": "Emergency Contact Number"
+  },
+  {
+   "fieldname": "aadhar_card_no",
+   "fieldtype": "Int",
+   "label": "Aadhar Card No."
+  },
+  {
+   "fieldname": "permanent_address",
+   "fieldtype": "Small Text",
+   "label": "Permanent Address"
+  },
+  {
+   "fieldname": "document_details_section",
+   "fieldtype": "Section Break",
+   "label": "Document Details"
+  },
+  {
+   "fieldname": "sanad_id",
+   "fieldtype": "Data",
+   "label": "SANAD ID"
+  },
+  {
+   "fieldname": "bar_id",
+   "fieldtype": "Data",
+   "label": "BAR ID"
+  },
+  {
+   "fieldname": "column_break_krog",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sanad_id_start_date",
+   "fieldtype": "Data",
+   "label": "SANAD ID Start Date"
+  },
+  {
+   "fieldname": "bank_account_details_section",
+   "fieldtype": "Section Break",
+   "label": "Bank Account Details"
+  },
+  {
+   "fieldname": "bank_account_name",
+   "fieldtype": "Data",
+   "label": "Bank Account Name"
+  },
+  {
+   "fieldname": "bank_name",
+   "fieldtype": "Data",
+   "label": "Bank Name"
+  },
+  {
+   "fieldname": "bank_branch",
+   "fieldtype": "Data",
+   "label": "Bank Branch"
+  },
+  {
+   "fieldname": "column_break_fywp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "account_number",
+   "fieldtype": "Data",
+   "label": "Account Number"
+  },
+  {
+   "fieldname": "ifsc_code",
+   "fieldtype": "Data",
+   "label": "IFSC Code"
+  },
+  {
+   "fieldname": "last_company_details_section",
+   "fieldtype": "Section Break",
+   "label": "Last Company Details"
+  },
+  {
+   "fieldname": "last_company_name",
+   "fieldtype": "Data",
+   "label": "Last Company Name"
+  },
+  {
+   "fieldname": "from",
+   "fieldtype": "Date",
+   "label": "From"
+  },
+  {
+   "fieldname": "column_break_jerd",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "to",
+   "fieldtype": "Date",
+   "label": "To"
+  },
+  {
+   "fieldname": "other_details_section",
+   "fieldtype": "Section Break",
+   "label": "Other Details"
+  },
+  {
+   "fieldname": "highest_degree",
+   "fieldtype": "Data",
+   "label": "Highest Degree"
+  },
+  {
+   "fieldname": "highest_degree_completion_year",
+   "fieldtype": "Data",
+   "label": "Highest Degree Completion Year"
+  },
+  {
+   "fieldname": "column_break_rddv",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "highest_degree_college",
+   "fieldtype": "Data",
+   "label": "Highest Degree College"
+  },
+  {
+   "fieldname": "hobbies",
+   "fieldtype": "Data",
+   "label": "Hobbies"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-07-30 10:24:56.168195",
+ "modified": "2026-08-04 10:46:01.715614",
  "modified_by": "Administrator",
  "module": "Candidate Onboarding",
  "name": "Candidate Application",
